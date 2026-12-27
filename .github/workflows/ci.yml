@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS app + core tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Debug build
+        run: swift build
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Package .app, .zip and .dmg
+        env:
+          VERSION: 0.1.0-dev
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: scripts/package-macos.sh
+
+      - name: Smoke test packaged app
+        run: |
+          APP="dist/macos/Dark Matter.app"
+          test -x "$APP/Contents/MacOS/DarkMatter"
+          codesign --verify --deep --strict "$APP"
+          plutil -lint "$APP/Contents/Info.plist"
+          "$APP/Contents/MacOS/DarkMatter" --help >/dev/null 2>&1 & PID=$!
+          sleep 3
+          kill "$PID" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darkmatter-macos
+          path: |
+            dist/macos/*.zip
+            dist/macos/*.dmg
+            dist/macos/*.sha256
+          if-no-files-found: error
+
+  linux:
+    name: Linux core tests + dmctl
+    runs-on: ubuntu-24.04
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Package dmctl
+        run: scripts/package-cli.sh linux
+
+      - name: Smoke test dmctl
+        run: |
+          tar -xzf dist/linux/dmctl-*-linux-*.tar.gz -C /tmp
+          /tmp/dmctl help | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darkmatter-linux-cli
+          path: dist/linux/*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows core tests + dmctl
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Build dmctl
+        run: swift build -c release --product dmctl
+
+      - name: Package dmctl
+        run: scripts/package-cli.sh windows "$(swift build -c release --show-bin-path)/dmctl.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darkmatter-windows-cli
+          path: dist/windows/*.zip
+          if-no-files-found: error
+
+  integration:
+    name: Live Mattermost 11 integration (dmctl e2e)
+    runs-on: ubuntu-24.04
+    services:
+      mattermost:
+        image: mattermost/mattermost-preview:11.7.18
+        ports:
+          - 8065:8065
+        env:
+          MM_TEAMSETTINGS_ENABLEOPENSERVER: "true"
+          MM_SERVICESETTINGS_SITEURL: http://localhost:8065
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Bootstrap test server
+        env:
+          SERVER_URL: http://127.0.0.1:8065
+        run: scripts/bootstrap-test-server.sh
+
+      - name: Build dmctl
+        run: swift build --product dmctl
+
+      - name: Run live end-to-end suite
+        run: |
+          .build/debug/dmctl e2e \
+            --server http://127.0.0.1:8065 \
+            --login admin \
+            --password 'Password123!'
