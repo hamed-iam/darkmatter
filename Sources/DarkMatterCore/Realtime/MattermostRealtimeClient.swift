@@ -184,6 +184,10 @@ public actor MattermostRealtimeClient {
             }
         } catch {
             // Connection closed or failed; the loop decides whether to retry.
+            if ProcessInfo.processInfo.environment["DM_DEBUG_REALTIME"] == "1" {
+                let line = "[darkmatter] realtime socket error (\(url.absoluteString)): \(error)\n"
+                FileHandle.standardError.write(Data(line.utf8))
+            }
         }
 
         pingTask?.cancel()

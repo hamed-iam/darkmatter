@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import DarkMatterCore
 
 /// A tiny in-memory Mattermost server that speaks the subset of the REST API used by `ChatStore`.
@@ -178,8 +181,8 @@ actor FakeServer {
             return encode(ids.map { UserStatus(userId: $0, status: statuses[$0] ?? .offline) })
 
         case ("PUT", "users") where segments.count == 3 && segments[2] == "status":
-            for (key, value) in jsonBody ?? [:] where key == "status" {
-                statuses[userId] = PresenceStatus(rawValue: "\(value)") ?? .online
+            if let status = jsonBody?["status"] as? String {
+                statuses[userId] = PresenceStatus(rawValue: status) ?? .online
             }
             return encode(UserStatus(userId: userId, status: statuses[userId] ?? .online, manual: true))
 
@@ -200,7 +203,9 @@ actor FakeServer {
             if let member = members[segments[1]] {
                 for (key, value) in member.notifyProps { props[key] = value }
             }
-            for (key, value) in jsonBody ?? [:] { props[key] = value }
+            if let jsonBody {
+                for (key, value) in jsonBody { props[key] = value }
+            }
             if var member = members[segments[1]] {
                 member.notifyProps = props.mapValues { "\($0)" }
                 members[segments[1]] = member
