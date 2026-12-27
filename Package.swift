@@ -27,7 +27,6 @@ var targets: [Target] = [
         name: "DarkMatterCoreTests",
         dependencies: ["DarkMatterCore"],
         path: "Tests/DarkMatterCoreTests",
-        resources: [.copy("Fixtures")],
         swiftSettings: [.swiftLanguageMode(.v5)]
     ),
 ]

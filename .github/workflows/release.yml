@@ -101,7 +101,7 @@ jobs:
 
       - uses: swift-actions/setup-swift@v2
         with:
-          swift-version: "6.0"
+          swift-version: "6.0.3"
 
       - name: Compute version
         id: version

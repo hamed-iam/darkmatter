@@ -1,5 +1,8 @@
 import DarkMatterCore
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 struct CLIError: Error, CustomStringConvertible {
     let description: String
