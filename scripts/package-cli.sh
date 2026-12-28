@@ -34,7 +34,10 @@ case "$PLATFORM" in
     if command -v zip >/dev/null 2>&1; then
       (cd "$(dirname "$BIN")" && zip -q -j "$ARCHIVE" "$(basename "$BIN")")
     else
-      powershell.exe -NoProfile -Command "Compress-Archive -Path '$BIN' -DestinationPath '$ARCHIVE' -Force"
+      # Git Bash paths (/d/a/...) must be translated for PowerShell cmdlets.
+      WIN_BIN="$(cygpath -w "$BIN" 2>/dev/null || echo "$BIN")"
+      WIN_ARCHIVE="$(cygpath -w "$ARCHIVE" 2>/dev/null || echo "$ARCHIVE")"
+      powershell.exe -NoProfile -Command "Compress-Archive -Path '$WIN_BIN' -DestinationPath '$WIN_ARCHIVE' -Force"
     fi
     ;;
   *)
