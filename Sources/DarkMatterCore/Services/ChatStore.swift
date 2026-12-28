@@ -71,6 +71,7 @@ public final class ChatStore {
     @ObservationIgnored private let realtimePolicy: ReconnectPolicy
     @ObservationIgnored private let realtimeSleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private let pageSize: Int
+    @ObservationIgnored private let realtimeEnabled: Bool
 
     @ObservationIgnored private var api: MattermostClient?
     @ObservationIgnored private var token: String?
@@ -99,7 +100,8 @@ public final class ChatStore {
         realtimePolicy: ReconnectPolicy = .default,
         realtimeSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         notificationMode: NotificationMode = .mentionsAndDirectMessages,
-        pageSize: Int = 60
+        pageSize: Int = 60,
+        enableRealtime: Bool = true
     ) {
         self.cache = cache
         self.sessionStore = sessionStore
@@ -110,6 +112,7 @@ public final class ChatStore {
         self.realtimeSleep = realtimeSleep
         self.notificationMode = notificationMode
         self.pageSize = pageSize
+        self.realtimeEnabled = enableRealtime
     }
 
     deinit {
@@ -1129,6 +1132,7 @@ public final class ChatStore {
     // MARK: - Realtime
 
     private func startRealtime() {
+        guard realtimeEnabled else { return }
         guard let serverURL, let token else { return }
         realtimeTask?.cancel()
         let client = MattermostRealtimeClient(

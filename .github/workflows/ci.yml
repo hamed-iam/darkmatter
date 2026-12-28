@@ -13,7 +13,7 @@ concurrency:
 jobs:
   macos:
     name: macOS app + core tests
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
@@ -87,9 +87,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: swift-actions/setup-swift@v3
-        with:
-          swift-version: "6.0.3"
+      - name: Install Swift toolchain (WinGet)
+        shell: pwsh
+        run: |
+          winget install --id Swift.Toolchain --exact --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget install failed with exit code $LASTEXITCODE" }
+          $roots = @("$env:LOCALAPPDATA\Programs\Swift", "C:\Library\Developer", "C:\Program Files\Swift", "$env:LOCALAPPDATA\Microsoft\WinGet\Packages")
+          $swift = Get-ChildItem $roots -Recurse -Filter swift.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\WinGet\\Links\\' } | Select-Object -First 1
+          if (-not $swift) { throw "swift.exe not found after installation" }
+          $sdk = Get-ChildItem $roots -Recurse -Directory -Filter "Windows.sdk" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $sdk) { throw "Windows.sdk not found after installation" }
+          Split-Path $swift.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "SDKROOT=$($sdk.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Swift: $($swift.FullName)"
+          Write-Host "SDK: $($sdk.FullName)"
 
       - name: Toolchain
         run: swift --version
@@ -112,34 +123,36 @@ jobs:
   integration:
     name: Live Mattermost 11 integration (dmctl e2e)
     runs-on: ubuntu-24.04
+    container: swift:6.0-noble
     services:
       mattermost:
         image: mattermost/mattermost-preview:11.7.18
-        ports:
-          - 8065:8065
         env:
           MM_TEAMSETTINGS_ENABLEOPENSERVER: "true"
           MM_SERVICESETTINGS_SITEURL: http://localhost:8065
     steps:
       - uses: actions/checkout@v4
 
-      - uses: swift-actions/setup-swift@v3
-        with:
-          swift-version: "6.0.3"
+      - name: Install bootstrap tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends python3 curl ca-certificates
 
       - name: Bootstrap test server
         env:
-          SERVER_URL: http://127.0.0.1:8065
+          SERVER_URL: http://mattermost:8065
         run: scripts/bootstrap-test-server.sh
 
       - name: Build dmctl
         run: swift build --product dmctl
 
-      - name: Run live end-to-end suite
-        env:
-          DM_DEBUG_REALTIME: "1"
+      # Linux Swift toolchains ship a libcurl without WebSocket support, so the live socket
+      # assertions are covered by unit tests (scripted socket) and by the macOS e2e run.
+      # This job exercises every REST flow and the store end-to-end against a real server.
+      - name: Run live end-to-end suite (REST flows)
         run: |
           .build/debug/dmctl e2e \
-            --server http://127.0.0.1:8065 \
+            --server http://mattermost:8065 \
             --login admin \
-            --password 'Password123!'
+            --password 'Password123!' \
+            --skip-realtime

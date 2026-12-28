@@ -39,6 +39,10 @@ sign in, and chat.
   de-duplicated by `pending_post_id`; failed sends stay in the timeline with Retry/Discard.
 - **Truly cross-platform core** — `DarkMatterCore`, the test suite and `dmctl` build with no
   third-party dependencies on **macOS, Linux and Windows**. CI runs them on all three.
+  *Platform note:* realtime WebSockets currently use `URLSessionWebSocketTask`, which the Linux
+  and Windows Swift toolchains ship without libcurl WebSocket support. REST flows, caching,
+  optimistic updates and the full store work everywhere (and are exercised live in CI on Linux),
+  while live socket streaming is fully supported on macOS today; see [Roadmap](#roadmap).
 - **Batteries-included automation** — GitHub Actions CI (unit, integration, packaging) and a
   tag-driven release workflow that produces signed/notarized macOS builds and Linux/Windows
   archives.
@@ -85,7 +89,9 @@ We chose **Swift-first**, with the codebase deliberately split so the choice is 
 - No third-party packages, no `Package.resolved` supply chain to audit.
 - Windows and Linux GUI shells can reuse the same core with either
   [SwiftCrossUI](https://github.com/stackotter/swift-cross-ui) or thin native shells; until then
-  `dmctl` provides full headless access on both platforms.
+  `dmctl` provides headless REST access on both platforms (realtime transport for non-Apple
+  platforms is the main open core task — a NIO-based or native WebSocket socket behind the
+  existing `RealtimeSocket` protocol).
 
 ## Repository layout
 
@@ -150,13 +156,18 @@ open "dist/macos/Dark Matter.app"
 .build/debug/dmctl search  --terms "release"
 .build/debug/dmctl watch   --seconds 30
 
-# Full live scenario: 27 assertions covering sign-in, realtime delivery, optimistic send
+# Full live scenario on macOS: 27 assertions covering sign-in, realtime delivery, optimistic send
 # reconciliation, edit, reactions, threads, search, mentions, mute/favorite/status, read receipts.
 .build/debug/dmctl e2e --server http://127.0.0.1:8065 --login admin --password 'Password123!'
+
+# REST-only variant (22 assertions) for platforms whose toolchain lacks WebSocket support.
+.build/debug/dmctl e2e --server http://127.0.0.1:8065 --login admin --password 'Password123!' --skip-realtime
 ```
 
-`e2e` creates a second user, drives real REST + WebSocket traffic, verifies native notification
-policy decisions and cleans up after itself. It currently passes against Mattermost 11.7.18.
+`e2e` creates a second user, drives real REST (+ WebSocket on macOS) traffic, verifies native
+notification policy decisions and cleans up after itself. Both variants pass against Mattermost
+11.7.18. Unit tests (`swift test`) cover the WebSocket protocol, reconnect/backoff and realtime
+store handling on every platform using a scripted socket.
 
 ## Architecture notes
 
@@ -188,8 +199,8 @@ increments settle asynchronously and are refreshed on reconnect/reload.
 | --- | --- | --- |
 | `macos` | `macos-15` | debug build, 48 unit tests, packages `.app`/`.zip`/`.dmg`, verifies signature/plist, smoke-launches the binary, uploads artifacts |
 | `linux` | `swift:6.0-noble` container | `swift test`, packages `dmctl` tar.gz, smoke-runs it, uploads artifact |
-| `windows` | `windows-latest` + `setup-swift` | `swift test`, builds `dmctl.exe`, packages zip, uploads artifact |
-| `integration` | `ubuntu-24.04` + `mattermost/mattermost-preview:11.7.18` service | bootstraps server, builds `dmctl`, runs the 27-check live `e2e` suite |
+| `windows` | `windows-latest` + WinGet `Swift.Toolchain` | `swift test`, builds `dmctl.exe`, packages zip, uploads artifact |
+| `integration` | `swift:6.0-noble` container + `mattermost/mattermost-preview:11.7.18` service | bootstraps server, builds `dmctl`, runs the 22-check live REST `e2e` suite (`--skip-realtime`; full 27-check realtime run is done locally on macOS) |
 
 `.github/workflows/release.yml` runs on `v*` tags and publishes a GitHub Release with:
 
@@ -238,6 +249,10 @@ must approve them in Gatekeeper), plus the CLI archives.
 
 ## Roadmap
 
+- Cross-platform realtime transport for Linux/Windows: implement a `RealtimeSocket` backed by a
+  WebSocket client/library that does not depend on libcurl's optional WebSocket API (SwiftNIO or
+  native TLS/WebSocket), so `dmctl watch`, full `dmctl e2e` and GUI shells stream live events on
+  every platform. The default `URLSessionWebSocketTask` socket covers macOS today.
 - Windows and Linux GUI shells on top of `DarkMatterCore` (evaluate SwiftCrossUI vs. native
   windowing), sharing the same store and tests.
 - Keychain-backed session storage (macOS) and platform credential stores.

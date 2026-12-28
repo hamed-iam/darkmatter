@@ -272,6 +272,9 @@ struct DMCtl {
         let loginId = try options.require("login")
         let password = try options.require("password")
         guard let url = ServerURL.normalize(server) else { throw CLIError("Invalid server URL '\(server)'") }
+        // Linux/Windows Swift toolchains ship libcurl without WebSocket support, so live realtime
+        // assertions are opt-out there; REST flows, store behaviour and cleanup still run in full.
+        let skipRealtime = options.flags["skip-realtime"] != nil || ProcessInfo.processInfo.environment["DM_SKIP_REALTIME"] == "1"
 
         let notifications = CollectorNotificationService()
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("dmctl-e2e-\(UUID().uuidString)")
@@ -279,7 +282,8 @@ struct DMCtl {
             cache: FileChatCache(directory: tmp.appendingPathComponent("cache")),
             sessionStore: FileSessionStore(fileURL: tmp.appendingPathComponent("session.json")),
             notifications: notifications,
-            pageSize: 30
+            pageSize: 30,
+            enableRealtime: !skipRealtime
         )
 
         var passed = 0
@@ -330,9 +334,13 @@ struct DMCtl {
         try check("precondition: channel not muted", await !store.isMuted(channelId: channel.id))
 
         print("2. Realtime socket connects")
-        let connected = await waitUntil(timeout: 15) { await MainActor.run { store.connectionState.isConnected } }
-        let connection = await store.connectionState
-        try check("websocket connected", connected, "state=\(String(describing: connection))")
+        if skipRealtime {
+            print("  • skipped live websocket checks (--skip-realtime)")
+        } else {
+            let connected = await waitUntil(timeout: 15) { await MainActor.run { store.connectionState.isConnected } }
+            let connection = await store.connectionState
+            try check("websocket connected", connected, "state=\(String(describing: connection))")
+        }
 
         print("3. Send, edit and react via the store")
         let marker = "dm-e2e-\(UUID().uuidString.prefix(8))"
@@ -417,22 +425,28 @@ struct DMCtl {
         let secondLogin = try await secondClient.login(loginId: email2, password: password2)
         let secondAPI = MattermostClient(serverURL: url, token: secondLogin.token)
 
-        await MainActor.run { store.setAppActive(false) }
-        try? await Task.sleep(for: .milliseconds(150))
-        let mentionPost = try await secondAPI.createPost(channelId: channel.id, message: "@\(me?.username ?? "") \(marker) ping from second user")
-        let arrived = await waitUntil(timeout: 12) {
-            await MainActor.run { store.posts(for: channel.id).contains(where: { $0.id == mentionPost.id }) }
-        }
-        try check("realtime post arrives from another user", arrived)
-        let notified = await waitUntilAsync(timeout: 8) { await notifications.count() > 0 }
-        try check("notification policy delivers for mention", notified)
-        let delivered = await notifications.delivered
-        try check("notification targets the channel", delivered.last?.channelId == channel.id, "delivered=\(delivered.count)")
-        let unread = await MainActor.run { store.mentionCount(for: channel.id) }
-        try check("mention count incremented while inactive", unread >= 1, "mentionCount=\(unread)")
+        var mentionPost: Post?
+        if skipRealtime {
+            print("  • skipped live realtime delivery, unread and notification checks (--skip-realtime)")
+        } else {
+            await MainActor.run { store.setAppActive(false) }
+            try? await Task.sleep(for: .milliseconds(150))
+            let ping = try await secondAPI.createPost(channelId: channel.id, message: "@\(me?.username ?? "") \(marker) ping from second user")
+            mentionPost = ping
+            let arrived = await waitUntil(timeout: 12) {
+                await MainActor.run { store.posts(for: channel.id).contains(where: { $0.id == ping.id }) }
+            }
+            try check("realtime post arrives from another user", arrived)
+            let notified = await waitUntilAsync(timeout: 8) { await notifications.count() > 0 }
+            try check("notification policy delivers for mention", notified)
+            let delivered = await notifications.delivered
+            try check("notification targets the channel", delivered.last?.channelId == channel.id, "delivered=\(delivered.count)")
+            let unread = await MainActor.run { store.mentionCount(for: channel.id) }
+            try check("mention count incremented while inactive", unread >= 1, "mentionCount=\(unread)")
 
-        await MainActor.run { store.setAppActive(true) }
-        try? await Task.sleep(for: .milliseconds(200))
+            await MainActor.run { store.setAppActive(true) }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
 
         print("7. Mute, favorite, status and preferences")
         await store.toggleMute(channelId: channel.id)
@@ -448,8 +462,10 @@ struct DMCtl {
 
         print("8. Mark read, delete and sign out")
         let secondPost = try await secondAPI.createPost(channelId: channel.id, message: "\(marker) cleanup me")
-        _ = await waitUntil(timeout: 10) {
-            await MainActor.run { store.posts(for: channel.id).contains(where: { $0.id == secondPost.id }) }
+        if !skipRealtime {
+            _ = await waitUntil(timeout: 10) {
+                await MainActor.run { store.posts(for: channel.id).contains(where: { $0.id == secondPost.id }) }
+            }
         }
         await store.markSelectedChannelRead()
         let cleared = await waitUntil(timeout: 8) {
@@ -457,9 +473,9 @@ struct DMCtl {
         }
         try check("unread state cleared locally", cleared)
 
-        if let replyPost = reply { try? await secondAPI.deletePost(postId: replyPost.id) }
+        if let reply { try? await secondAPI.deletePost(postId: reply.id) }
         try? await secondAPI.deletePost(postId: secondPost.id)
-        try? await secondAPI.deletePost(postId: mentionPost.id)
+        if let mentionPost { try? await secondAPI.deletePost(postId: mentionPost.id) }
         await store.deletePost(postId: sentID)
         let deleted = await waitUntil(timeout: 8) {
             await MainActor.run { !store.posts(for: channel.id).contains(where: { $0.id == sentID }) }
