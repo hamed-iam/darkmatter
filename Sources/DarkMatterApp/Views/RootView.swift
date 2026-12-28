@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Group {
@@ -20,6 +21,7 @@ struct RootView: View {
             }
         }
         .frame(minWidth: 860, minHeight: 560)
+        .background(palette.windowBackground)
     }
 
     private var loadingView: some View {
@@ -35,13 +37,14 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.chatBackground)
     }
 
     private func failureView(_ message: String) -> some View {
         VStack(spacing: 16) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 42))
-                .foregroundStyle(.orange)
+                .foregroundStyle(palette.away)
             Text("Couldn’t reach the server")
                 .font(.title3.weight(.semibold))
             Text(message)
@@ -60,5 +63,6 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.chatBackground)
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ThreadView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let channel: Channel
     let rootID: String
 
@@ -13,9 +14,9 @@ struct ThreadView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            separator
             content
-            Divider()
+            separator
             ComposerView(
                 channelId: channel.id,
                 rootId: rootID,
@@ -24,7 +25,7 @@ struct ThreadView: View {
             )
             .id(rootID)
         }
-        .background(Color(nsColor: .controlBackgroundColor).opacity(0.35))
+        .background(palette.threadBackground)
         .confirmationDialog(
             "Delete this reply?",
             isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
@@ -40,11 +41,17 @@ struct ThreadView: View {
         }
     }
 
+    private var separator: some View {
+        Rectangle()
+            .fill(palette.separator)
+            .frame(height: 1)
+    }
+
     private var header: some View {
         HStack(spacing: 8) {
             Image(systemName: "bubble.left.and.bubble.right.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(DMTheme.accent)
+                .foregroundStyle(palette.accent)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Thread")
                     .font(.system(size: 14, weight: .bold))
@@ -58,8 +65,8 @@ struct ThreadView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
-                    .frame(width: 22, height: 22)
-                    .background(Circle().fill(Color.primary.opacity(0.07)))
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(palette.hoverFill))
             }
             .buttonStyle(.plain)
             .help("Close thread")
@@ -67,7 +74,7 @@ struct ThreadView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(palette.headerBackground)
     }
 
     @ViewBuilder
@@ -80,6 +87,7 @@ struct ThreadView: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.threadBackground)
         } else {
             let items = messages
             ScrollViewReader { proxy in

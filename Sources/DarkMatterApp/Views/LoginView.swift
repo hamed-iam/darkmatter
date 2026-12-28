@@ -3,6 +3,7 @@ import SwiftUI
 
 struct LoginView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
 
     @State private var serverURL = UserDefaults.standard.string(forKey: "lastServerURL") ?? "https://"
     @State private var loginId = ""
@@ -21,23 +22,41 @@ struct LoginView: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.06, green: 0.08, blue: 0.16), Color(red: 0.11, green: 0.13, blue: 0.28)],
+                colors: palette.loginBackground,
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
 
+            // Soft accent glow behind the mark.
+            Circle()
+                .fill(palette.loginGlow)
+                .frame(width: 420, height: 420)
+                .blur(radius: 110)
+                .offset(y: -230)
+                .allowsHitTesting(false)
+
             VStack(spacing: 24) {
                 VStack(spacing: 10) {
                     Image(systemName: "circle.hexagongrid.fill")
-                        .font(.system(size: 52, weight: .medium))
-                        .foregroundStyle(DMTheme.accent)
+                        .font(.system(size: 48, weight: .medium))
+                        .foregroundStyle(palette.accent)
+                        .frame(width: 80, height: 80)
+                        .background(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(palette.loginCard)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .stroke(palette.loginCardBorder, lineWidth: 1)
+                        )
+                        .shadow(color: palette.shadow, radius: 16, y: 8)
                     Text("Dark Matter")
                         .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(palette.loginTitle)
                     Text("A fast, native Mattermost client")
                         .font(.callout)
-                        .foregroundStyle(.white.opacity(0.65))
+                        .foregroundStyle(palette.loginSubtitle)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -68,7 +87,7 @@ struct LoginView: View {
                     if let error = store.authError {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .font(.callout)
-                            .foregroundStyle(Color(red: 1.0, green: 0.55, blue: 0.55))
+                            .foregroundStyle(palette.loginError)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -79,12 +98,13 @@ struct LoginView: View {
                             }
                             Text(store.isAuthenticating ? "Signing in…" : "Sign In")
                                 .fontWeight(.semibold)
+                                .foregroundStyle(palette.onAccent.opacity(store.isAuthenticating ? 0.7 : 1))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(DMTheme.accent)
+                    .tint(palette.accent)
                     .disabled(!canSubmit)
                     .keyboardShortcut(.defaultAction)
 
@@ -96,25 +116,25 @@ struct LoginView: View {
                 }
                 .padding(24)
                 .frame(width: 380)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.12), lineWidth: 1))
+                .background(palette.loginCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(palette.loginCardBorder, lineWidth: 1))
+                .shadow(color: palette.shadow, radius: 24, y: 12)
 
                 Text("Connects directly to your Mattermost server. Credentials are only used to obtain a session token saved in Application Support.")
                     .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(palette.loginFooter)
                     .multilineTextAlignment(.center)
                     .frame(width: 360)
             }
             .padding(40)
         }
-        .preferredColorScheme(.dark)
         .frame(minWidth: 760, minHeight: 640)
     }
 
     private func fieldLabel(_ title: String) -> some View {
         Text(title)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.75))
+            .foregroundStyle(palette.loginLabel)
     }
 
     private func submit() {

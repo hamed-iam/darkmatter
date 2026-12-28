@@ -3,9 +3,12 @@ import SwiftUI
 
 struct SidebarView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let onSearch: () -> Void
     let onQuickSwitcher: () -> Void
     let onSettings: () -> Void
+
+    @State private var searchHovering = false
 
     private var teamID: String { store.selectedTeamID ?? "" }
 
@@ -15,7 +18,8 @@ struct SidebarView: View {
     }
 
     private var regularChannels: [Channel] {
-        store.sortedChannels(for: teamID).filter { !$0.isDirectOrGroup }
+        let favoriteIDs = store.favoriteChannelIDs
+        return store.sortedChannels(for: teamID).filter { !$0.isDirectOrGroup && !favoriteIDs.contains($0.id) }
     }
 
     private var directChannels: [Channel] {
@@ -26,7 +30,7 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             teamHeader
             searchButton
-            Divider().opacity(0.5)
+            separator
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if !favorites.isEmpty {
@@ -49,9 +53,16 @@ struct SidebarView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 8)
             }
-            Divider().opacity(0.5)
+            separator
             footer
         }
+        .background(palette.sidebarBackground)
+    }
+
+    private var separator: some View {
+        Rectangle()
+            .fill(palette.separator)
+            .frame(height: 1)
     }
 
     // MARK: - Header
@@ -77,9 +88,13 @@ struct SidebarView: View {
                 HStack(spacing: 8) {
                     Text(teamInitials)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .frame(width: 26, height: 26)
-                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(DMTheme.accent.gradient))
+                        .foregroundStyle(palette.onAccent)
+                        .frame(width: 28, height: 28)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(LinearGradient(colors: [palette.accent, palette.accent.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        )
+                        .shadow(color: palette.accent.opacity(0.32), radius: 4, x: 0, y: 2)
                     Text(selectedTeamName)
                         .font(.system(size: 15, weight: .bold))
                         .lineLimit(1)
@@ -93,17 +108,19 @@ struct SidebarView: View {
             .fixedSize()
             Spacer()
             Button(action: onQuickSwitcher) {
-                Image(systemName: "magnifyingglass.circle.fill")
-                    .font(.system(size: 22))
-                    .symbolRenderingMode(.hierarchical)
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(palette.hoverFill))
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .help("Quick switcher (⌘K)")
+            .accessibilityLabel("Quick switcher")
         }
         .padding(.horizontal, 12)
         .padding(.top, 12)
-        .padding(.bottom, 8)
+        .padding(.bottom, 10)
     }
 
     private var selectedTeamName: String {
@@ -131,12 +148,20 @@ struct SidebarView: View {
             }
             .foregroundStyle(.secondary)
             .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .padding(.vertical, 6.5)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(searchHovering ? palette.accentSoft : palette.surface.opacity(palette.isDark ? 0.85 : 0.7))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(palette.border, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
+        .onHover { searchHovering = $0 }
         .padding(.horizontal, 10)
-        .padding(.bottom, 8)
+        .padding(.bottom, 10)
         .keyboardShortcut("f", modifiers: [.command, .shift])
         .help("Search messages (⌘⇧F)")
     }
@@ -147,13 +172,14 @@ struct SidebarView: View {
         HStack(spacing: 6) {
             Image(systemName: symbol)
                 .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(palette.accent.opacity(0.9))
             Text(title.uppercased())
                 .font(.system(size: 10.5, weight: .bold))
                 .tracking(0.6)
         }
         .foregroundStyle(.secondary)
         .padding(.horizontal, 8)
-        .padding(.top, 12)
+        .padding(.top, 14)
         .padding(.bottom, 4)
     }
 
@@ -195,7 +221,13 @@ struct SidebarView: View {
                     }
                 } label: {
                     HStack(spacing: 9) {
-                        AvatarView(name: user.bestName, seed: user.id, status: store.myStatus, size: 32)
+                        AvatarView(
+                            name: user.bestName,
+                            seed: user.id,
+                            status: store.myStatus,
+                            size: 32,
+                            ringColor: palette.sidebarBackground
+                        )
                         VStack(alignment: .leading, spacing: 1) {
                             Text(user.bestName)
                                 .font(.system(size: 13, weight: .semibold))
@@ -214,11 +246,14 @@ struct SidebarView: View {
             ConnectionIndicator(state: store.connectionState)
             Button(action: onSettings) {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(palette.hoverFill))
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .help("Settings (⌘,)")
+            .accessibilityLabel("Settings")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -235,6 +270,7 @@ struct SidebarView: View {
 }
 
 private struct ConnectionIndicator: View {
+    @Environment(\.palette) private var palette
     let state: RealtimeConnectionState
 
     var body: some View {
@@ -247,8 +283,8 @@ private struct ConnectionIndicator: View {
 
     private var color: Color {
         switch state {
-        case .connected: return Color(red: 0.24, green: 0.78, blue: 0.46)
-        case .connecting, .reconnecting: return Color(red: 0.95, green: 0.70, blue: 0.22)
+        case .connected: return palette.online
+        case .connecting, .reconnecting: return palette.away
         case .disconnected: return Color.secondary.opacity(0.5)
         }
     }
@@ -265,6 +301,7 @@ private struct ConnectionIndicator: View {
 
 private struct SidebarChannelRow: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let channel: Channel
     @State private var hovering = false
 
@@ -272,6 +309,7 @@ private struct SidebarChannelRow: View {
     private var unread: Int { store.unreadCount(for: channel.id) }
     private var mentions: Int { store.mentionCount(for: channel.id) }
     private var name: String { store.displayName(for: channel) }
+    private var selectedForeground: Color { palette.onAccent }
 
     var body: some View {
         Button {
@@ -280,37 +318,45 @@ private struct SidebarChannelRow: View {
             HStack(spacing: 8) {
                 leadingIcon
                 Text(name)
-                    .font(.system(size: 13.5, weight: unread > 0 ? .semibold : .regular))
+                    .font(.system(size: 13.5, weight: unread > 0 || isSelected ? .semibold : .regular))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .foregroundStyle(isSelected ? Color.white : (unread > 0 ? Color.primary : Color.primary.opacity(0.78)))
+                    .foregroundStyle(isSelected ? selectedForeground : (unread > 0 ? Color.primary : Color.primary.opacity(0.78)))
                 if store.isMuted(channelId: channel.id) {
                     Image(systemName: "bell.slash.fill")
                         .font(.system(size: 9.5))
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.7) : Color.secondary)
+                        .foregroundStyle(isSelected ? selectedForeground.opacity(0.7) : Color.secondary)
                 }
                 Spacer(minLength: 4)
                 if mentions > 0 {
                     UnreadBadge(count: mentions)
                 } else if unread > 0 {
                     Circle()
-                        .fill(isSelected ? Color.white : Color.primary.opacity(0.75))
+                        .fill(isSelected ? selectedForeground : palette.accent)
                         .frame(width: 8, height: 8)
                 }
                 if store.isFavorite(channelId: channel.id) {
                     Image(systemName: "star.fill")
                         .font(.system(size: 8.5))
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.75) : Color.yellow.opacity(0.9))
+                        .foregroundStyle(isSelected ? selectedForeground.opacity(0.8) : palette.away)
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.vertical, 6.5)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(isSelected ? DMTheme.accent.opacity(0.85) : (hovering ? Color.primary.opacity(0.07) : Color.clear))
+                    .fill(isSelected ? palette.accent : (hovering ? palette.hoverFill : Color.clear))
             )
+            .overlay(alignment: .leading) {
+                if !isSelected && unread > 0 && mentions == 0 {
+                    Capsule()
+                        .fill(palette.accent)
+                        .frame(width: 3, height: 16)
+                        .offset(x: -1)
+                }
+            }
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -338,12 +384,13 @@ private struct SidebarChannelRow: View {
                 name: user?.bestName ?? name,
                 seed: otherID,
                 status: user != nil ? store.status(for: otherID) : nil,
-                size: 20
+                size: 20,
+                ringColor: isSelected ? palette.accent : palette.sidebarBackground
             )
         } else {
             Image(systemName: channel.isGroup ? "person.2.fill" : channel.symbolName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)
+                .foregroundStyle(isSelected ? selectedForeground.opacity(0.95) : Color.secondary)
                 .frame(width: 18)
         }
     }

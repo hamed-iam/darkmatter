@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MessageRow: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let post: Post
     let channel: Channel
     let isGrouped: Bool
@@ -52,7 +53,8 @@ struct MessageRow: View {
                     name: authorName,
                     seed: post.userId,
                     status: store.user(forPost: post) ? store.status(for: post.userId) : nil,
-                    size: 36
+                    size: 36,
+                    ringColor: palette.chatBackground
                 )
             }
 
@@ -60,7 +62,7 @@ struct MessageRow: View {
                 if !isGrouped {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(authorName)
-                            .font(.system(size: 13.5, weight: .semibold))
+                            .font(.system(size: 14, weight: .semibold))
                         Text(DMTime.time(post.createAt))
                             .font(.system(size: 10.5))
                             .foregroundStyle(.secondary)
@@ -98,10 +100,10 @@ struct MessageRow: View {
                             Text(post.replyCount == 1 ? "1 reply" : "\(post.replyCount) replies")
                                 .font(.system(size: 11.5, weight: .semibold))
                         }
-                        .foregroundStyle(DMTheme.accent)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(DMTheme.accent.opacity(0.10)))
+                        .foregroundStyle(palette.accent)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(palette.replyBackground))
                     }
                     .buttonStyle(.plain)
                     .help("Open thread")
@@ -114,10 +116,10 @@ struct MessageRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 6)
-        .padding(.vertical, isGrouped ? 2 : 5)
+        .padding(.vertical, isGrouped ? 2.5 : 6)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(hovering ? Color.primary.opacity(0.035) : Color.clear)
+                .fill(hovering ? palette.hoverFill : Color.clear)
         )
         .overlay(alignment: .topTrailing) {
             if hovering && !post.isPending {
@@ -137,7 +139,7 @@ struct MessageRow: View {
                 HStack(spacing: 8) {
                     Label("Failed to send", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(palette.dnd)
                     Button("Retry") {
                         Task { await store.retrySend(postId: post.id) }
                     }
@@ -177,7 +179,7 @@ struct MessageRow: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.05)))
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(palette.hoverFill))
             }
         }
     }
@@ -206,17 +208,17 @@ struct MessageRow: View {
                             .font(.system(size: 13))
                         Text("\(summary.userIds.count)")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(mine ? DMTheme.accent : Color.secondary)
+                            .foregroundStyle(mine ? palette.accent : Color.secondary)
                     }
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(mine ? DMTheme.accent.opacity(0.14) : Color.primary.opacity(0.055))
+                            .fill(mine ? palette.reactionMineBackground : palette.reactionBackground)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .stroke(mine ? DMTheme.accent.opacity(0.55) : Color.clear, lineWidth: 1)
+                            .stroke(mine ? palette.accentBorder : Color.clear, lineWidth: 1)
                     )
                 }
                 .buttonStyle(.plain)
@@ -280,14 +282,15 @@ struct MessageRow: View {
             .opacity(isOwn ? 1 : 0)
             .disabled(!isOwn)
         }
+        .foregroundStyle(.secondary)
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(.regularMaterial)
-                .shadow(color: .black.opacity(0.18), radius: 4, y: 1)
+                .fill(palette.panelBackground)
+                .shadow(color: palette.shadow, radius: 5, y: 2)
         )
-        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color.primary.opacity(0.08), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(palette.border, lineWidth: 1))
     }
 
     private func actionButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
@@ -330,14 +333,14 @@ struct MessageRow: View {
 
     private var editingRow: some View {
         HStack(alignment: .top, spacing: 10) {
-            AvatarView(name: authorName, seed: post.userId, size: 36)
+            AvatarView(name: authorName, seed: post.userId, size: 36, ringColor: palette.chatBackground)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(authorName)
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                     Text("Editing")
                         .font(.system(size: 10.5, weight: .medium))
-                        .foregroundStyle(DMTheme.accent)
+                        .foregroundStyle(palette.accent)
                 }
                 TextField("Message", text: $editText, axis: .vertical)
                     .textFieldStyle(.plain)
@@ -346,8 +349,8 @@ struct MessageRow: View {
                     .focused($editFocused)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 7)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.06)))
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(DMTheme.accent.opacity(0.6), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(palette.accent.opacity(0.65), lineWidth: 1))
                 HStack(spacing: 8) {
                     Button("Cancel") {
                         isEditing = false
@@ -361,7 +364,7 @@ struct MessageRow: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                    .tint(DMTheme.accent)
+                    .tint(palette.accent)
                     .disabled(editText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -411,9 +414,9 @@ struct MarkdownMessageText: View {
                 Text(expanded)
             }
         }
-        .font(.system(size: 13.5))
+        .font(.system(size: 14))
         .foregroundStyle(dimmed ? Color.secondary : Color.primary)
-        .lineSpacing(2)
+        .lineSpacing(3)
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)

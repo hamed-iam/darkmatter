@@ -1,267 +1,286 @@
 # Dark Matter
 
-A fast, lightweight, native Mattermost client — built to replace the Electron desktop app.
+**A fast, beautiful, native Mattermost desktop client.**  
+Tiny footprint. Instant launch. Five themes. No Electron.
 
-Dark Matter connects directly to your existing Mattermost server using its REST API and WebSocket
-gateway. There is no backend, proxy, or forked server: point it at any Mattermost 9/10/11 server,
-sign in, and chat.
+[![CI](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml/badge.svg)](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/hamed-iam/darkmatter)](https://github.com/hamed-iam/darkmatter/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  DarkMatterApp  (macOS · SwiftUI + AppKit)                       │
-│  Sidebar · timeline · threads · search · quick switcher ·         │
-│  settings · UNUserNotificationCenter bridge                      │
-├──────────────────────────────────────────────────────────────────┤
-│  DarkMatterCore  (platform-neutral Swift package, 0 dependencies) │
-│  MattermostClient · MattermostRealtimeClient · ChatStore ·        │
-│  NotificationPolicy · ChatCache · SessionStore · models/parsers   │
-├──────────────────────────────────────────────────────────────────┤
-│  dmctl  (headless CLI for scripting and live end-to-end tests)    │
-└──────────────────────────────────────────────────────────────────┘
-```
+![Dark Matter — Midnight theme](docs/screenshots/main-midnight.png)
 
-## Highlights
+Dark Matter connects straight to your existing Mattermost server — no plugins, no proxy, no forked
+backend. Sign in with your server URL and start chatting.
 
-- **Native macOS app** — SwiftUI interface with AppKit lifecycle integration, dark/indigo theme,
-  hover message actions, context menus, keyboard shortcuts, a custom app icon and native
-  `UNUserNotificationCenter` notifications (banners with click-to-open-channel, per-channel
-  grouping, suppression while you are already viewing a channel).
-- **Tiny footprint** — one native binary. The release `.app` is ~5 MB, the DMG ~2.6 MB. With a
-  live workspace open the process uses roughly **~90 MB RSS** at idle, measured on macOS arm64
-  (the Electron desktop client typically runs hundreds of MB across helper processes).
-- **Instant startup** — the last state (teams, channels, timelines, drafts) is cached to disk and
-  painted before the network responds, then refreshed in the background.
-- **Real-time by design** — collapsed-thread posts, reactions, edits, deletes, typing events,
-  presence, channel changes and preferences all stream over the Mattermost WebSocket, with
-  exponential-backoff reconnects and gap recovery (`catchUpAfterReconnect`) when the socket
-  returns.
-- **Offline tolerant** — optimistic pending messages are reconciled with server responses and
-  de-duplicated by `pending_post_id`; failed sends stay in the timeline with Retry/Discard.
-- **Truly cross-platform core** — `DarkMatterCore`, the test suite and `dmctl` build with no
-  third-party dependencies on **macOS, Linux and Windows**. CI runs them on all three.
-  *Platform note:* realtime WebSockets currently use `URLSessionWebSocketTask`, which the Linux
-  and Windows Swift toolchains ship without libcurl WebSocket support. REST flows, caching,
-  optimistic updates and the full store work everywhere (and are exercised live in CI on Linux),
-  while live socket streaming is fully supported on macOS today; see [Roadmap](#roadmap).
-- **Batteries-included automation** — GitHub Actions CI (unit, integration, packaging) and a
-  tag-driven release workflow that produces signed/notarized macOS builds and Linux/Windows
-  archives.
+---
 
-## Features (macOS app)
+## Why you'll like it
 
-| Area | What works |
+- **Truly native on macOS** — built with SwiftUI and AppKit, not a web page in a browser shell.
+  It launches in about **0.3 seconds** and sits around **~90–115 MB** of memory with a busy
+  workspace open.
+- **Feels like your app** — five themes, six accent colors, native notifications, native menus,
+  keyboard shortcuts, and a proper dark/light look that follows macOS when you want it to.
+- **Small download** — the macOS app is **~5.6 MB** and the installer is **~2.7 MB**. No bundled
+  browser runtime.
+- **Real-time everything** — new messages, edits, reactions, threads, typing indicators and
+  presence update live over the Mattermost WebSocket.
+- **Reliable on bad networks** — optimistic sending with retry/discard, automatic reconnects with
+  backoff, and background catch-up when the connection returns.
+- **Works offline-ish** — your last workspace (channels, timelines, drafts) is cached and shown
+  immediately on launch while fresh data loads.
+
+---
+
+## Download & install
+
+Grab the latest release from the **[Releases page](https://github.com/hamed-iam/darkmatter/releases/latest)**.
+
+| Platform | What's available |
 | --- | --- |
-| Account | Sign in with server URL, login ID/email, password, MFA token; session + state restored on relaunch; sign out; expired-session handling |
-| Workspaces | Team switcher; favorites, channels, DMs and group DMs; unread dots and mention badges; channel mute, favorite, read-state |
-| Messaging | Grouped timeline with date separators, Markdown rendering, emoji shortcodes, attachments list, optimistic send + retry/discard, drafts per channel, inline editing, delete confirmation, copy text |
-| Reactions | Quick-reaction picker, reaction chips with counts, add/remove; echoes of your own realtime reaction events are de-duplicated |
-| Threads | Reply count folded onto root posts, side-panel thread view, reply composer with its own draft, live replies |
-| Search | Server-side team search, jump to channel or reply in thread |
-| Presence | Online/away/DND/offline indicators and self-status switching |
-| Notifications | Native banners; modes for mentions + DMs / all messages / off; mute, DND, own-post and viewing-channel suppression |
-| Navigation | ⌘K quick switcher, ⌘R refresh, ⇧⌘A mark all read, ⌘⇧F search |
-| Settings | Account info, server version, connection state, notification mode, refresh/mark read/sign-out |
+| **macOS 14+** | `DarkMatter-<version>-macOS.dmg` (drag to Applications) or `.zip` |
+| **Linux** | `dmctl` command-line client (`dmctl-<version>-linux-x86_64.tar.gz`) |
+| **Windows** | `dmctl` command-line client (`dmctl-<version>-windows-x86_64.zip`) |
 
-The core API already includes file upload/download and avatar endpoints; composer attachments,
-channel discovery/creation, and push (when the app is closed) are the next planned additions.
-See [Roadmap](#roadmap).
+> **Note on macOS signing:** Release builds are currently ad-hoc signed rather than notarized by
+> Apple, so the first launch needs one extra step: right-click **Dark Matter** in Applications and
+> choose **Open**. (The release workflow is ready for Developer ID signing and notarization as soon
+> as the signing secrets are configured.)
 
-## Why Swift (and not Rust)?
+**Requirements:** macOS 14 Sonoma or later. Works with any reasonably recent Mattermost server
+(tested against Mattermost 11.7).
 
-We evaluated three shapes:
+---
 
-1. **Rust + Tauri/egui/iced** — excellent footprint and cross-compilation story, but every OS
-   integration (menus, notifications, accessibility, text input, IME, scroll physics, titlebar,
-   keychain) becomes glue code or a webview, and the result tends not to feel like a first-class
-   native app.
-2. **Rust core + native shells per platform** — best raw performance, but requires maintaining
-   FFI bindings and three separate UIs, and slows iteration significantly.
-3. **Swift everywhere** — Swift 6 toolchains are available on macOS, Linux and Windows; one
-   shared, zero-dependency core package compiles for all three. On macOS the shell is 100%
-   SwiftUI + AppKit (no webview, no JS runtime, no Electron/Chromium). It is AOT-compiled,
-   memory-safe, and integrates directly with system frameworks.
+## Themes
 
-We chose **Swift-first**, with the codebase deliberately split so the choice is not a lock-in:
+Make it yours: open **Settings → Appearance** (or press **⌘,**). Themes switch instantly, and your
+choice is remembered across launches.
 
-- `DarkMatterCore` has **no platform-specific UI or Apple-only imports** (Foundation +
-  FoundationNetworking only; verified by building and testing in a Linux `swift:6.0-noble`
-  container) and is the only thing the app/CLI depend on.
-- No third-party packages, no `Package.resolved` supply chain to audit.
-- Windows and Linux GUI shells can reuse the same core with either
-  [SwiftCrossUI](https://github.com/stackotter/swift-cross-ui) or thin native shells; until then
-  `dmctl` provides headless REST access on both platforms (realtime transport for non-Apple
-  platforms is the main open core task — a NIO-based or native WebSocket socket behind the
-  existing `RealtimeSocket` protocol).
+| Midnight (default) | Daylight |
+| --- | --- |
+| ![Midnight](docs/screenshots/main-midnight.png) | ![Daylight](docs/screenshots/main-daylight.png) |
+| **Graphite** | **AMOLED** |
+| ![Graphite](docs/screenshots/main-graphite.png) | ![AMOLED](docs/screenshots/main-amoled.png) |
 
-## Repository layout
+- **Midnight** — deep indigo dark, the default.
+- **Daylight** — crisp, airy light theme.
+- **Graphite** — neutral charcoal for a more understated look.
+- **AMOLED** — true black, made for OLED displays and late-night scrolling.
+- **System** — follows your macOS light/dark appearance automatically.
+- **Six accents** — Indigo, Violet, Blue, Teal, Pink and Amber.
 
-```
-Package.swift                     SwiftPM manifest (macOS 14+; core/dmctl/tests on all platforms)
-Sources/
-  DarkMatterCore/                 Shared engine (no UI, no third-party dependencies)
-    API/                          HTTP transport, typed Mattermost REST client
-    Realtime/                     WebSocket transport, event parser, reconnect loop
-    Models/                       Tolerant Codable models (User, Team, Channel, Post, …)
-    Services/                     ChatStore, NotificationPolicy, ChatCache, SessionStore, grouping
-    Support/                      URL normalisation, mention parser, emoji catalog
-  DarkMatterApp/                  macOS SwiftUI app
-    Views/                        Login, root, main, sidebar, chat, message row, composer, thread, search, quick switcher, settings
-    Support/                      MacNotificationService, formatters/theme
-  dmctl/                          Headless CLI + live E2E harness
-Tests/DarkMatterCoreTests/        48 unit/integration tests + in-memory Mattermost fake server
-packaging/macos/                  Info.plist, entitlements, AppIcon.icns
-scripts/                          Icon generator, packaging, test-server bootstrap
-.github/workflows/                ci.yml (build/test/e2e/artifacts), release.yml (tagged releases)
-```
+<p align="center">
+  <img src="docs/screenshots/settings-appearance.png" width="46%" alt="Appearance settings — dark">
+  &nbsp;
+  <img src="docs/screenshots/settings-appearance-light.png" width="46%" alt="Appearance settings — light">
+</p>
+
+### Login, in both moods
+
+<p align="center">
+  <img src="docs/screenshots/login-dark.jpg" width="46%" alt="Dark login screen">
+  &nbsp;
+  <img src="docs/screenshots/login-light.jpg" width="46%" alt="Light login screen">
+</p>
+
+---
+
+## What's inside
+
+### Chat that keeps up
+
+![Threads](docs/screenshots/thread-view.png)
+
+- Markdown messages, emoji shortcodes, attachments, grouped messages and date separators
+- Threads with reply counts and a side-panel conversation view
+- Emoji reactions (hover a message for quick reactions)
+- Edit, delete, copy, and retry failed messages
+- Per-channel drafts that survive switching channels and restarting the app
+- Server-side search that jumps straight to the channel or thread reply
+- Direct and group messages, favorites, mute, unread dots and mention badges
+- Presence (online / away / do not disturb / offline) with one-click status switching
+
+### Quick switcher
+
+![Quick switcher](docs/screenshots/quick-switcher.png)
+
+Press **⌘K** to jump anywhere in your workspace.
+
+### Native notifications
+
+- Native macOS banners with click-to-open-channel support
+- Notification modes: **Mentions & DMs**, **All messages**, or **Off**
+- Smart suppression: muted channels, the channel you're looking at, your own posts, and Do Not
+  Disturb status never nag you
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| **⌘K** | Quick switcher |
+| **⌘R** | Refresh |
+| **⇧⌘A** | Mark all as read |
+| **⌘⇧F** | Search |
+| **⌘,** | Settings |
+
+---
+
+## Benchmarks
+
+Measured on Apple silicon (arm64), release build, macOS 26.2, against a Mattermost 11.7 server
+with a realistic workspace (several channels, DMs and threads).
+
+| Metric | Dark Matter | Notes |
+| --- | --- | --- |
+| App bundle size | **5.6 MB** | Single native binary + icon |
+| macOS installer (DMG) | **2.7 MB** | ZIP is 2.3 MB |
+| Launch to window onscreen | **~0.3 s** | Median of 3 runs: 309 / 330 / 291 ms |
+| Memory (RSS), workspace open | **~90–115 MB** | After initial load; 0% CPU at idle |
+| Unit tests | **48 passing** | No network required |
+| Live end-to-end checks | **27 passing** | Real Mattermost 11 server, real REST + WebSocket |
+
+For context: Electron-based desktop clients ship a full Chromium runtime, so their installers are
+typically well over 100 MB and they commonly use several hundred MB of RAM. Dark Matter is a
+native app — there is no browser inside.
+
+---
 
 ## Getting started
 
-### Requirements
+1. **Download** the app from [Releases](https://github.com/hamed-iam/darkmatter/releases/latest)
+   and install it.
+2. **Enter your server URL**, email or username, and password. If your account uses MFA, click
+   *Use a two-factor code*.
+3. **Chat.** Your favorites and most recent channel are opened automatically.
 
-- Swift 6.0+ toolchain (Xcode 16+/26+ on macOS; official Swift toolchains on Linux/Windows).
-- macOS 14+ to run the app. If the command-line tools are selected instead of Xcode and `swift
-  test` fails to resolve XCTest, run with
-  `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
-- Python 3, curl and a POSIX shell for the helper scripts.
+### Try it locally (optional)
 
-### Build and test
-
-```bash
-swift build                      # builds DarkMatterCore, dmctl and (on macOS) the app
-swift test                       # 48 unit tests, no network required
-scripts/package-macos.sh         # .app + .zip + .dmg in dist/macos
-scripts/package-cli.sh linux     # tar.gz for dmctl
-scripts/package-cli.sh windows   # zip for dmctl.exe
-```
-
-### Run against a local Mattermost
+Spin up a throwaway Mattermost 11 server and a demo workspace:
 
 ```bash
-docker run -d --name dm-mattermost-test -p 8065:8065 \
+docker run -d --name dm-mattermost -p 8065:8065 \
   -e MM_TEAMSETTINGS_ENABLEOPENSERVER=true \
   -e MM_SERVICESETTINGS_SITEURL=http://localhost:8065 \
   mattermost/mattermost-preview:11.7.18
 
-scripts/bootstrap-test-server.sh          # admin / Password123!, team "acme", channel "engineering"
-open "dist/macos/Dark Matter.app"
+scripts/bootstrap-test-server.sh
+# Server: http://localhost:8065 · user: admin · password: Password123!
 ```
 
-### dmctl
+---
+
+## dmctl (command line)
+
+Every release includes `dmctl`, a small headless client for quick checks, scripting, and
+automation. The same executable is used for our live end-to-end tests.
 
 ```bash
-.build/debug/dmctl help
-.build/debug/dmctl login   --server http://127.0.0.1:8065 --login admin --password 'Password123!'
-.build/debug/dmctl teams | channels | posts | whoami
-.build/debug/dmctl send    --channel <id> "hello from the terminal"
-.build/debug/dmctl search  --terms "release"
-.build/debug/dmctl watch   --seconds 30
-
-# Full live scenario on macOS: 27 assertions covering sign-in, realtime delivery, optimistic send
-# reconciliation, edit, reactions, threads, search, mentions, mute/favorite/status, read receipts.
-.build/debug/dmctl e2e --server http://127.0.0.1:8065 --login admin --password 'Password123!'
-
-# REST-only variant (22 assertions) for platforms whose toolchain lacks WebSocket support.
-.build/debug/dmctl e2e --server http://127.0.0.1:8065 --login admin --password 'Password123!' --skip-realtime
+dmctl login   --server https://chat.example.com --login you@example.com --password '…'
+dmctl teams
+dmctl channels
+dmctl posts   --channel <channel-id>
+dmctl send    --channel <channel-id> "hello from the terminal"
+dmctl search  --terms "release"
+dmctl watch   --seconds 30
 ```
 
-`e2e` creates a second user, drives real REST (+ WebSocket on macOS) traffic, verifies native
-notification policy decisions and cleans up after itself. Both variants pass against Mattermost
-11.7.18. Unit tests (`swift test`) cover the WebSocket protocol, reconnect/backoff and realtime
-store handling on every platform using a scripted socket.
+On macOS, `dmctl` reuses the app's session, so after signing in to the app you can run `dmctl teams`
+immediately. On Linux and Windows, `dmctl` covers all REST operations; live WebSocket streaming is
+currently macOS-only (see [Platform support](#platform-support)).
 
-## Architecture notes
+---
 
-**State management.** `ChatStore` is a `@MainActor @Observable` class and the single source of
-truth for every UI. It owns optimistic sends/edit state, unread/mention accounting, thread count
-folding (idempotent via a bounded `countedReplyIDs` guard), reaction mutation de-duplication,
-typing timers and a debounced (400 ms) JSON cache snapshots filtered to exclude pending posts.
+## Platform support
 
-**Reconnect strategy.** `MattermostRealtimeClient` connects, sends the `authentication_challenge`
-action, emits `.reconnected` on the `hello` after a reconnect and then resumes state. Backoff is
-1 s doubling to 30 s with 20% jitter; a 25 s ping keeps NAT/proxy paths alive. On reconnect
-`ChatStore.catchUpAfterReconnect` reloads the selected team, channel, thread, preferences and
-presence.
+| Platform | Native app | Core + tests | CLI | Live WebSocket |
+| --- | --- | --- | --- | --- |
+| **macOS 14+** | ✅ SwiftUI app | ✅ | ✅ | ✅ |
+| **Linux** | 🚧 in development | ✅ (CI) | ✅ | 🚧 transport pending |
+| **Windows** | 🚧 in development | ✅ (CI) | ✅ | 🚧 transport pending |
 
-**Mattermost 11 compatibility.** Dark Matter targets the current REST surface verified live
-against Mattermost 11.7.18: `POST /posts`, `POST /reactions`, `PUT /users/{id}/status` with
-`user_id`, `POST /channels/members/me/view`, `POST /channels/members/me/mark_read`, collapsed-thread
-post listing (`skipFetchThreads=true&collapsedThreads=true`) and flat `notify_props` updates.
-Tolerant `Codable` models accept numeric fields encoded as strings where Mattermost does so.
+The shared engine builds and passes its full test suite on macOS, Linux and Windows. The current
+Swift toolchains on Linux and Windows ship a libcurl without WebSocket support, so realtime
+streaming on those platforms needs a different WebSocket transport; REST, caching, search and the
+CLI already work. Native Windows and Linux GUIs will sit on top of the same engine.
 
-**Read receipts are best-effort.** The local unread/mention counters clear immediately; server
-increments settle asynchronously and are refreshed on reconnect/reload.
+### Roadmap
 
-## CI/CD and distribution
+- Cross-platform WebSocket transport (SwiftNIO or native TLS) → realtime on Linux & Windows
+- Windows and Linux native GUI shells
+- Keychain-backed session storage on macOS
+- File attachments: picker, drag & drop, image previews
+- Channel browser and channel creation
+- Custom statuses and notification scheduling
 
-`.github/workflows/ci.yml` runs on pushes, PRs and manual dispatch:
+---
 
-| Job | Runner | What it does |
-| --- | --- | --- |
-| `macos` | `macos-15-intel` | debug build, 48 unit tests, packages `.app`/`.zip`/`.dmg`, verifies signature/plist, smoke-launches the binary, uploads artifacts |
-| `linux` | `swift:6.0-noble` container | `swift test`, packages `dmctl` tar.gz, smoke-runs it, uploads artifact |
-| `windows` | `windows-latest` + WinGet `Swift.Toolchain` | `swift test`, builds `dmctl.exe`, packages zip, uploads artifact |
-| `integration` | `swift:6.0-noble` container + `mattermost/mattermost-preview:11.7.18` service | bootstraps server, builds `dmctl`, runs the 22-check live REST `e2e` suite (`--skip-realtime`; full 27-check realtime run is done locally on macOS) |
+## Development
 
-`.github/workflows/release.yml` runs on `v*` tags and publishes a GitHub Release with:
+```bash
+swift build                     # core, dmctl and (on macOS) the app
+swift test                      # 48 unit tests, no network needed
+scripts/package-macos.sh        # build .app, .zip and .dmg into dist/macos
+scripts/package-cli.sh linux    # package dmctl for Linux
+```
 
-- `DarkMatter-<version>-macOS.dmg`, `.zip`, and `.sha256`
-- `dmctl-<version>-linux-<arch>.tar.gz`
-- `dmctl-<version>-windows-x86_64.zip`
+If your Mac has command-line tools selected instead of Xcode and `swift test` cannot find XCTest,
+prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
-### Code signing and notarization
+Run the full live test suite (creates a second user, drives real REST + WebSocket traffic, cleans
+up after itself):
 
-`scripts/package-macos.sh` builds the release binary, assembles the bundle from
-`packaging/macos/Info.plist`, and:
+```bash
+swift build --product dmctl
+.build/debug/dmctl e2e --server http://127.0.0.1:8065 --login admin --password 'Password123!'
+```
 
-1. Codesigns with hardened runtime and `packaging/macos/DarkMatter.entitlements` (network client,
-   no sandbox) using `MACOS_SIGN_IDENTITY`. Without it, an ad-hoc signature is applied so local
-   builds are still valid for testing.
-2. If a Developer ID identity and notarization credentials are present, submits to
-   `xcrun notarytool --wait`, then staples and validates the ticket on the `.app`.
-3. Produces a `ditto` ZIP and a UDZO DMG (with `/Applications` symlink), signs the DMG, and writes
-   SHA-256 checksums.
+### Continuous integration & releases
 
-Configure these repository secrets for signed releases:
+Every push and pull request runs GitHub Actions:
 
-| Secret | Purpose |
-| --- | --- |
-| `MACOS_CERTIFICATE_P12_BASE64` | Base64 of your Developer ID Application `.p12` |
-| `MACOS_CERTIFICATE_PASSWORD` | Password of the `.p12` |
-| `KEYCHAIN_PASSWORD` | Any strong password for the ephemeral CI keychain |
-| `MACOS_SIGN_IDENTITY` | e.g. `Developer ID Application: Your Name (TEAMID)` |
-| `APPLE_ID` | Apple ID used for notarization |
-| `APPLE_TEAM_ID` | Developer team ID |
-| `APPLE_APP_PASSWORD` | App-specific password for notarization |
+- **macOS** — build, 48 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
+- **Linux** — unit tests, package and smoke-test `dmctl`
+- **Windows** — unit tests, build and package `dmctl.exe`
+- **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Without these secrets the workflow still succeeds and publishes ad-hoc-signed macOS builds (users
-must approve them in Gatekeeper), plus the CLI archives.
+Pushing a tag like `v0.2.0` runs the release workflow, which builds and publishes all artifacts to
+GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
+`MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
+`MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
 
-## Security
+<details>
+<summary><strong>How it's built (for the curious)</strong></summary>
 
-- Session tokens and cached state live under `~/Library/Application Support/DarkMatter` (or the
-  platform's application-support directory) written atomically with `0600` permissions for the
-  session file. `URLSession` uses an ephemeral configuration with cookies disabled; the token is
-  only sent in the `Authorization` header to the configured server.
-- Session storage is abstracted behind `SessionStore`; a Keychain / Windows Credential Manager /
-  libsecret implementation is a planned drop-in replacement for `FileSessionStore`.
-- TLS is required for non-loopback hosts (`ServerURL.normalize`), with `http://` allowed only for
-  localhost/loopback development.
+```
+Sources/DarkMatterCore/   Shared engine — REST client, WebSocket client, state store, cache, notification policy
+Sources/DarkMatterApp/    macOS SwiftUI app — views, themes, native notifications
+Sources/dmctl/            Headless CLI + live end-to-end test harness
+Tests/                    48 unit tests with an in-memory Mattermost server
+```
 
-## Roadmap
+- **One engine, many UIs.** `ChatStore` is the single source of truth for the app and CLI. It
+  handles optimistic updates, unread accounting, thread reply folding, reconnects and background
+  catch-up, debounced caching, and notification decisions.
+- **Why Swift?** It gives a zero-dependency engine that compiles for macOS, Linux and Windows, and
+  a 100% native macOS shell with no webview, no JavaScript runtime and no third-party packages.
+  Rust + Tauri or Rust + native shells were considered, but they either introduce a webview or
+  require maintaining FFI and separate UIs. The shared core keeps the door open for native Windows
+  and Linux shells later.
+- **Mattermost 11 ready.** Uses the current REST endpoints (`POST /posts`, `POST /reactions`,
+  `POST /channels/members/me/mark_read`, collapsed-thread post loading) verified live against
+  Mattermost 11.7.18.
+- **Security.** Tokens and cached state are stored under Application Support with `0600`
+  permissions; sessions are abstracted behind a `SessionStore` (Keychain backend is on the
+  roadmap). Non-loopback servers require HTTPS. Cookies are disabled and tokens are sent only in
+  the `Authorization` header to the configured server.
 
-- Cross-platform realtime transport for Linux/Windows: implement a `RealtimeSocket` backed by a
-  WebSocket client/library that does not depend on libcurl's optional WebSocket API (SwiftNIO or
-  native TLS/WebSocket), so `dmctl watch`, full `dmctl e2e` and GUI shells stream live events on
-  every platform. The default `URLSessionWebSocketTask` socket covers macOS today.
-- Windows and Linux GUI shells on top of `DarkMatterCore` (evaluate SwiftCrossUI vs. native
-  windowing), sharing the same store and tests.
-- Keychain-backed session storage (macOS) and platform credential stores.
-- Attachments: composer file picker with image previews (core upload/download already exists).
-- Channel browser, channel creation, and custom statuses.
-- True background notifications when the app is closed — relies on Mattermost's mobile-style push
-  relay or a local notification agent; today the app keeps its WebSocket alive while running and
-  delivers native notifications for every non-suppressed event.
+</details>
+
+---
 
 ## License
 
 [MIT](LICENSE) © 2026 Dark Matter contributors.
+
+Dark Matter is an independent project and is not affiliated with Mattermost, Inc.

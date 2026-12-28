@@ -5,6 +5,7 @@ import SwiftUI
 /// unsent text survives channel switches and app restarts (drafts are cached).
 struct ComposerView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let channelId: String
     let rootId: String
     let draftKey: String
@@ -27,22 +28,23 @@ struct ComposerView: View {
                 .lineLimit(1...8)
                 .focused($focused)
                 .onSubmit { send() }
-                .padding(.horizontal, 11)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.primary.opacity(0.055))
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(palette.surface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(focused ? DMTheme.accent.opacity(0.65) : Color.primary.opacity(0.08), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .stroke(focused ? palette.accent.opacity(0.7) : palette.border, lineWidth: focused ? 1.5 : 1)
                 )
+                .shadow(color: palette.isDark ? .black.opacity(0.18) : .black.opacity(0.04), radius: 3, y: 1)
 
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 27))
+                    .font(.system(size: 28))
                     .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(canSend ? DMTheme.accent : Color.secondary.opacity(0.4))
+                    .foregroundStyle(canSend ? palette.accent : Color.secondary.opacity(0.35))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)

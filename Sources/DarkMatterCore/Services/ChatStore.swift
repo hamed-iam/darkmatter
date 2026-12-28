@@ -410,7 +410,7 @@ public final class ChatStore {
                 let candidates = channels(for: teamID)
                 if let currentID = selectedChannelID, candidates.contains(where: { $0.id == currentID }) {
                     await selectChannel(currentID, forceReload: true)
-                } else if let preferred = lastChannelByTeam[teamID].flatMap({ id in candidates.first { $0.id == id } }) ?? candidates.first {
+                } else if let preferred = defaultChannel(in: candidates, teamID: teamID) {
                     await selectChannel(preferred.id, forceReload: true)
                 } else {
                     selectedChannelID = nil
@@ -453,7 +453,20 @@ public final class ChatStore {
             async let membersRequest = api.getMyChannelMembers(teamId: teamId)
             let (channels, members) = try await (channelsRequest, membersRequest)
             channelsByTeam[teamId] = channels
-            for member in members {
+            var channelsByID: [String: Channel] = [:]
+            for channel in channels { channelsByID[channel.id] = channel }
+            for var member in members {
+                // Some servers (and jobs that settle asynchronously) briefly report stale unread
+                // counts after everything has been viewed. If the last-viewed marker is at or past
+                // the channel's latest post, the channel is read.
+                if let channel = channelsByID[member.channelId],
+                   member.lastViewedAt > 0,
+                   channel.lastPostAt > 0,
+                   member.lastViewedAt >= channel.lastPostAt,
+                   member.msgCount != 0 || member.mentionCount != 0 {
+                    member.msgCount = 0
+                    member.mentionCount = 0
+                }
                 membersByChannel[member.channelId] = member
             }
             let dmUserIDs = channels.filter(\.isDirectOrGroup)
@@ -472,6 +485,26 @@ public final class ChatStore {
         }
     }
 
+    /// Picks the channel to open for a team: last visited, then a read favorite, then any favorite,
+    /// then the first channel.
+    private func defaultChannel(in candidates: [Channel], teamID: String) -> Channel? {
+        if let last = lastChannelByTeam[teamID], let saved = candidates.first(where: { $0.id == last }) {
+            return saved
+        }
+        let favorites = preferences
+            .filter { $0.category == PreferenceCategory.favoriteChannel && $0.value == "true" }
+            .map(\.name)
+        for id in favorites {
+            if let channel = candidates.first(where: { $0.id == id }), unreadCount(for: id) == 0 {
+                return channel
+            }
+        }
+        if let favorite = favorites.compactMap({ id in candidates.first(where: { $0.id == id }) }).first {
+            return favorite
+        }
+        return candidates.first
+    }
+
     public func selectTeam(_ teamId: String) async {
         guard teams.contains(where: { $0.id == teamId }) else { return }
         if selectedTeamID != teamId {
@@ -487,7 +520,7 @@ public final class ChatStore {
         let candidates = channels(for: teamId)
         if let currentID = selectedChannelID, candidates.contains(where: { $0.id == currentID }) {
             await selectChannel(currentID, forceReload: false)
-        } else if let target = lastChannelByTeam[teamId].flatMap({ id in candidates.first { $0.id == id } }) ?? candidates.first {
+        } else if let target = defaultChannel(in: candidates, teamID: teamId) {
             await selectChannel(target.id, forceReload: false)
         }
         scheduleCacheSave()

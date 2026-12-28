@@ -39,21 +39,23 @@ struct DarkMatterApp: App {
 
     var body: some Scene {
         WindowGroup("Dark Matter") {
-            RootView()
-                .environment(store)
-                .task {
-                    await store.start()
-                }
-                .onChange(of: scenePhase) { _, phase in
-                    store.setAppActive(phase == .active)
-                }
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-                    Task { await store.persistCache() }
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .dmOpenChannel)) { note in
-                    guard let channelID = note.object as? String else { return }
-                    Task { await store.selectChannel(channelID) }
-                }
+            ThemeScope {
+                RootView()
+                    .environment(store)
+                    .task {
+                        await store.start()
+                    }
+                    .onChange(of: scenePhase) { _, phase in
+                        store.setAppActive(phase == .active)
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                        Task { await store.persistCache() }
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: .dmOpenChannel)) { note in
+                        guard let channelID = note.object as? String else { return }
+                        Task { await store.selectChannel(channelID) }
+                    }
+            }
         }
         .defaultSize(width: 1180, height: 780)
         .commands {
@@ -76,8 +78,10 @@ struct DarkMatterApp: App {
         }
 
         Settings {
-            SettingsView()
-                .environment(store)
+            ThemeScope {
+                SettingsView()
+                    .environment(store)
+            }
         }
     }
 }

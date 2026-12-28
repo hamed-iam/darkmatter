@@ -4,6 +4,7 @@ import SwiftUI
 /// ⌘K command palette for jumping between channels and conversations.
 struct QuickSwitcherView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     @Binding var isPresented: Bool
     @State private var query = ""
     @FocusState private var focused: Bool
@@ -23,7 +24,7 @@ struct QuickSwitcherView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.35)
+            palette.scrim
                 .ignoresSafeArea()
                 .onTapGesture { isPresented = false }
 
@@ -31,7 +32,7 @@ struct QuickSwitcherView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.accent)
                     TextField("Jump to a channel or conversation…", text: $query)
                         .textFieldStyle(.plain)
                         .font(.system(size: 17))
@@ -42,13 +43,13 @@ struct QuickSwitcherView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.08)))
+                        .background(RoundedRectangle(cornerRadius: 4).fill(palette.hoverFill))
                         .onTapGesture { isPresented = false }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
 
-                Divider()
+                Rectangle().fill(palette.separator).frame(height: 1)
 
                 ScrollView {
                     LazyVStack(spacing: 2) {
@@ -70,12 +71,12 @@ struct QuickSwitcherView: View {
             .frame(width: 500)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(.regularMaterial)
-                    .shadow(color: .black.opacity(0.35), radius: 30, y: 10)
+                    .fill(palette.panelBackground)
+                    .shadow(color: palette.shadow, radius: 30, y: 10)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                    .strokeBorder(palette.border, lineWidth: 1)
             )
             .offset(y: -60)
         }
@@ -115,7 +116,7 @@ struct QuickSwitcherView: View {
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isFirst && !query.isEmpty ? DMTheme.accent.opacity(0.20) : Color.clear)
+                    .fill(isFirst && !query.isEmpty ? palette.accentSoft : Color.clear)
             )
         }
         .buttonStyle(.plain)

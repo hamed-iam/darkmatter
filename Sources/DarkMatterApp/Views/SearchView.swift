@@ -4,6 +4,7 @@ import SwiftUI
 struct SearchView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.palette) private var palette
     @State private var terms = ""
     @FocusState private var focused: Bool
 
@@ -32,7 +33,8 @@ struct SearchView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            Divider()
+            .background(palette.headerBackground)
+            Rectangle().fill(palette.separator).frame(height: 1)
 
             if store.searchQuery.isEmpty {
                 placeholder("Search your team’s message history", symbol: "text.magnifyingglass")
@@ -51,13 +53,14 @@ struct SearchView: View {
                             .padding(.bottom, 4)
                         ForEach(store.searchResults) { post in
                             resultRow(post)
-                            Divider().padding(.leading, 16)
+                            Rectangle().fill(palette.separator).frame(height: 1).padding(.leading, 16)
                         }
                     }
                 }
             }
         }
         .frame(width: 640, height: 540)
+        .background(palette.chatBackground)
         .onAppear {
             terms = store.searchQuery
             focused = true

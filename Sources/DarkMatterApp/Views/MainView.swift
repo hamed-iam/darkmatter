@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MainView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     @State private var showSearch = false
     @State private var showQuickSwitcher = false
     @State private var showSettings = false
@@ -15,15 +16,19 @@ struct MainView: View {
                 onSettings: { showSettings = true }
             )
             .frame(width: DMTheme.sidebarWidth)
-            .background(Color(nsColor: .underPageBackgroundColor))
+            .background(palette.sidebarBackground)
 
-            Divider()
+            Rectangle()
+                .fill(palette.border)
+                .frame(width: 1)
 
             if let channel = store.selectedChannel {
                 if let rootID = store.threadRootID, !store.threadPosts.isEmpty || store.posts(for: channel.id).contains(where: { $0.id == rootID }) {
                     HStack(spacing: 0) {
                         ChatView(channel: channel)
-                        Divider()
+                        Rectangle()
+                            .fill(palette.border)
+                            .frame(width: 1)
                         ThreadView(channel: channel, rootID: rootID)
                             .frame(width: DMTheme.threadWidth)
                     }
@@ -34,6 +39,7 @@ struct MainView: View {
                 EmptyStateView()
             }
         }
+        .background(palette.chatBackground)
         .sheet(isPresented: $showSearch) {
             SearchView()
                 .environment(store)
@@ -56,23 +62,29 @@ struct MainView: View {
 
 private struct EmptyStateView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "bubble.left.and.bubble.right")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(.secondary)
+        VStack(spacing: 14) {
+            Image(systemName: "bubble.left.and.bubble.right.fill")
+                .font(.system(size: 40, weight: .regular))
+                .foregroundStyle(palette.accent.opacity(0.85))
+                .frame(width: 76, height: 76)
+                .background(Circle().fill(palette.accentSoft))
             Text("No channel selected")
                 .font(.title3.weight(.semibold))
             Text("Pick a channel or conversation from the sidebar to start chatting.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             if store.teams.isEmpty && store.phase == .ready {
                 Text("Your account isn’t a member of any team yet.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
         }
+        .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.chatBackground)
     }
 }

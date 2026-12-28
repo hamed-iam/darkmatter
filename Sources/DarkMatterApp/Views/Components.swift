@@ -7,6 +7,10 @@ struct AvatarView: View {
     let seed: String
     var status: PresenceStatus? = nil
     var size: CGFloat = 36
+    /// Colour behind the presence ring; defaults to the palette window background.
+    var ringColor: Color? = nil
+
+    @Environment(\.palette) private var palette
 
     private var initials: String {
         let parts = name.split(whereSeparator: { $0 == " " || $0 == "." || $0 == "-" || $0 == "_" }).prefix(2)
@@ -25,8 +29,13 @@ struct AvatarView: View {
                         .foregroundStyle(.white)
                 )
             if let status {
-                StatusDot(status: status, size: max(9, size * 0.3))
-                    .background(Circle().fill(Color(nsColor: .windowBackgroundColor)).frame(width: max(9, size * 0.3) + 3, height: max(9, size * 0.3) + 3))
+                let dot = max(9, size * 0.3)
+                StatusDot(status: status, size: dot, ringColor: ringColor)
+                    .background(
+                        Circle()
+                            .fill(ringColor ?? palette.windowBackground)
+                            .frame(width: dot + 3, height: dot + 3)
+                    )
                     .offset(x: 1, y: 1)
             }
         }
@@ -36,6 +45,9 @@ struct AvatarView: View {
 struct StatusDot: View {
     let status: PresenceStatus
     var size: CGFloat = 9
+    var ringColor: Color? = nil
+
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Circle()
@@ -50,7 +62,7 @@ struct StatusDot: View {
                     } else if status == .away {
                         Circle()
                             .trim(from: 0.0, to: 0.25)
-                            .stroke(Color(nsColor: .windowBackgroundColor), lineWidth: size * 0.16)
+                            .stroke(ringColor ?? palette.windowBackground, lineWidth: size * 0.16)
                     }
                 }
             )
@@ -59,9 +71,9 @@ struct StatusDot: View {
 
     private var color: Color {
         switch status {
-        case .online: return Color(red: 0.24, green: 0.78, blue: 0.46)
-        case .away: return Color(red: 0.95, green: 0.70, blue: 0.22)
-        case .dnd: return Color(red: 0.88, green: 0.25, blue: 0.31)
+        case .online: return palette.online
+        case .away: return palette.away
+        case .dnd: return palette.dnd
         case .offline: return Color.secondary.opacity(0.55)
         }
     }
@@ -69,6 +81,7 @@ struct StatusDot: View {
 
 struct UnreadBadge: View {
     let count: Int
+    @Environment(\.palette) private var palette
 
     var body: some View {
         if count > 0 {
@@ -77,7 +90,7 @@ struct UnreadBadge: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1.5)
-                .background(Capsule().fill(DMTheme.mention))
+                .background(Capsule().fill(palette.mention))
                 .accessibilityLabel("\(count) unread mentions")
         }
     }

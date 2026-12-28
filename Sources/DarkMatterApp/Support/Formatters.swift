@@ -2,10 +2,8 @@ import DarkMatterCore
 import SwiftUI
 
 enum DMTheme {
-    static let accent = Color(red: 0.36, green: 0.42, blue: 0.98)
     static let sidebarWidth: CGFloat = 264
     static let threadWidth: CGFloat = 380
-    static let mention = Color(red: 0.88, green: 0.24, blue: 0.32)
 }
 
 enum DMTime {

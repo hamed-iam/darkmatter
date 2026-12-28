@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChatView: View {
     @Environment(ChatStore.self) private var store
+    @Environment(\.palette) private var palette
     let channel: Channel
 
     @State private var deleteTarget: Post?
@@ -14,10 +15,10 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Divider()
+            separator
             messageList
             typingIndicator
-            Divider()
+            separator
             ComposerView(
                 channelId: channel.id,
                 rootId: "",
@@ -26,6 +27,7 @@ struct ChatView: View {
             )
             .id(channel.id)
         }
+        .background(palette.chatBackground)
         .confirmationDialog(
             "Delete this message?",
             isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
@@ -45,18 +47,31 @@ struct ChatView: View {
         }
     }
 
+    private var separator: some View {
+        Rectangle()
+            .fill(palette.separator)
+            .frame(height: 1)
+    }
+
     // MARK: - Header
 
     private var header: some View {
         HStack(spacing: 10) {
             if channel.isDirectOrGroup, let other = channel.otherParticipantIDs(currentUserID: store.currentUserID ?? "").first, !channel.isGroup {
                 let user = store.user(id: other)
-                AvatarView(name: user?.bestName ?? store.displayName(for: channel), seed: other, status: user != nil ? store.status(for: other) : nil, size: 30)
+                AvatarView(
+                    name: user?.bestName ?? store.displayName(for: channel),
+                    seed: other,
+                    status: user != nil ? store.status(for: other) : nil,
+                    size: 30,
+                    ringColor: palette.headerBackground
+                )
             } else {
-                Image(systemName: channel.symbolName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26)
+                Image(systemName: channel.isGroup ? "person.2.fill" : channel.symbolName)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(palette.accent)
+                    .frame(width: 28, height: 28)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.accentSoft))
             }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
@@ -72,7 +87,7 @@ struct ChatView: View {
                     if store.isFavorite(channelId: channel.id) {
                         Image(systemName: "star.fill")
                             .font(.system(size: 10))
-                            .foregroundStyle(.yellow)
+                            .foregroundStyle(palette.away)
                             .help("Favorite")
                     }
                 }
@@ -93,25 +108,29 @@ struct ChatView: View {
                 }
             }
             Spacer()
-            Button {
+            headerButton(symbol: "magnifyingglass", help: "Search this team’s messages (⌘⇧F)") {
                 showSearch = true
-            } label: {
-                Image(systemName: "magnifyingglass")
             }
-            .buttonStyle(.borderless)
-            .help("Search this team’s messages (⌘⇧F)")
-            Button {
+            headerButton(symbol: "arrow.clockwise", help: "Refresh (⌘R)") {
                 Task { await store.refreshAll(initial: false) }
-            } label: {
-                Image(systemName: "arrow.clockwise")
             }
-            .buttonStyle(.borderless)
             .disabled(store.isRefreshing)
-            .help("Refresh (⌘R)")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(palette.headerBackground)
+    }
+
+    private func headerButton(symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(palette.hoverFill))
+        }
+        .buttonStyle(.plain)
+        .help(help)
     }
 
     // MARK: - Messages
@@ -165,6 +184,7 @@ struct ChatView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
             }
+            .background(palette.chatBackground)
             .onAppear { scrollToBottom(proxy, animated: false) }
             .task(id: channel.id) {
                 // Give the lazy stack a chance to materialise before jumping to the newest post.
@@ -198,9 +218,9 @@ struct ChatView: View {
                 return "\(names.joined(separator: ", ")) are typing…"
             }()
             HStack(spacing: 6) {
-                Image(systemName: "ellipsis.bubble")
+                Image(systemName: "ellipsis.bubble.fill")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.accent)
                 Text(text)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -213,17 +233,18 @@ struct ChatView: View {
 }
 
 struct DateSeparatorView: View {
+    @Environment(\.palette) private var palette
     let milliseconds: Int64
 
     var body: some View {
         HStack(spacing: 10) {
-            Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+            Rectangle().fill(palette.separator).frame(height: 1)
             Text(DMTime.day(milliseconds))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .fixedSize()
-            Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+            Rectangle().fill(palette.separator).frame(height: 1)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
     }
 }
