@@ -98,9 +98,14 @@ jobs:
           $sdk = Get-ChildItem $roots -Recurse -Directory -Filter "Windows.sdk" -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $sdk) { throw "Windows.sdk not found after installation" }
           Split-Path $swift.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          # The Swift runtime and XCTest DLLs live in separate directories; add every directory
+          # that carries them so the manifest executable and test runners can load their DLLs.
+          $dllDirs = Get-ChildItem $roots -Recurse -Include "swiftCore.dll","XCTest.dll","Testing.dll" -ErrorAction SilentlyContinue | ForEach-Object { Split-Path $_.FullName } | Sort-Object -Unique
+          foreach ($dir in $dllDirs) { $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append }
           "SDKROOT=$($sdk.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "Swift: $($swift.FullName)"
           Write-Host "SDK: $($sdk.FullName)"
+          Write-Host "DLL dirs: $($dllDirs -join '; ')"
 
       - name: Toolchain
         run: swift --version
