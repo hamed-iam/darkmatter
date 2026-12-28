@@ -13,7 +13,9 @@ concurrency:
 jobs:
   macos:
     name: macOS app + core tests
-    runs-on: macos-26
+    # Intel runner label: the arm64 macOS pool frequently hits 15-minute queue timeouts.
+    # Release builds still target macOS 26 arm64.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 

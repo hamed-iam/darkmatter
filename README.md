@@ -197,7 +197,7 @@ increments settle asynchronously and are refreshed on reconnect/reload.
 
 | Job | Runner | What it does |
 | --- | --- | --- |
-| `macos` | `macos-15` | debug build, 48 unit tests, packages `.app`/`.zip`/`.dmg`, verifies signature/plist, smoke-launches the binary, uploads artifacts |
+| `macos` | `macos-15-intel` | debug build, 48 unit tests, packages `.app`/`.zip`/`.dmg`, verifies signature/plist, smoke-launches the binary, uploads artifacts |
 | `linux` | `swift:6.0-noble` container | `swift test`, packages `dmctl` tar.gz, smoke-runs it, uploads artifact |
 | `windows` | `windows-latest` + WinGet `Swift.Toolchain` | `swift test`, builds `dmctl.exe`, packages zip, uploads artifact |
 | `integration` | `swift:6.0-noble` container + `mattermost/mattermost-preview:11.7.18` service | bootstraps server, builds `dmctl`, runs the 22-check live REST `e2e` suite (`--skip-realtime`; full 27-check realtime run is done locally on macOS) |
