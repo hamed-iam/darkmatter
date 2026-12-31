@@ -28,6 +28,9 @@ backend. Sign in with your server URL and start chatting.
   browser runtime.
 - **Real-time everything** — new messages, edits, reactions, threads, typing indicators and
   presence update live over the Mattermost WebSocket.
+- **Optional AI, on your terms** — connect OpenRouter, OpenAI, Claude, OpenCode, Ollama, or any
+  compatible endpoint; use AI bots, composer writing help, and message actions. Credentials stay in
+  the macOS Keychain and nothing is sent automatically.
 - **Reliable on bad networks** — optimistic sending with retry/discard, automatic reconnects with
   backoff, and background catch-up when the connection returns.
 - **Works offline-ish** — your last workspace (channels, timelines, drafts) is cached and shown
@@ -154,8 +157,8 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 ![Threads](docs/screenshots/thread-view.png)
 
 - Markdown messages, emoji shortcodes, attachments, grouped messages and date separators
-- Threads with reply counts and a side-panel conversation view
-- Emoji reactions (hover a message for quick reactions)
+- Threads with reply counts and a side-panel conversation view; click a message to open its thread
+- Emoji reactions — quick reactions plus a searchable emoji picker
 - Edit, delete, copy, and retry failed messages
 - Per-channel drafts that survive switching channels and restarting the app
 - Server-side search that jumps straight to the channel or thread reply

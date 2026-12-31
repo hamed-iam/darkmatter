@@ -7,21 +7,21 @@
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
-  const FALLBACK_ASSET_BASE = 'https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0';
+  const FALLBACK_ASSET_BASE = 'https://github.com/hamed-iam/darkmatter/releases/download/v0.6.1';
   const FALLBACK_RELEASE = {
-    tag_name: 'v0.6.0',
-    name: 'Dark Matter v0.6.0',
+    tag_name: 'v0.6.1',
+    name: 'Dark Matter v0.6.1',
     published_at: '2026-12-31T14:15:21Z',
-    html_url: 'https://github.com/hamed-iam/darkmatter/releases/tag/v0.6.0',
-    body: 'In-app updates, people-first Quick Switcher, and the complete settings experience.\n\n**Full Changelog**: https://github.com/hamed-iam/darkmatter/compare/v0.5.0...v0.6.0',
+    html_url: 'https://github.com/hamed-iam/darkmatter/releases/tag/v0.6.1',
+    body: 'In-app updates, people-first Quick Switcher, and the complete settings experience.\n\n**Full Changelog**: https://github.com/hamed-iam/darkmatter/compare/v0.5.0...v0.6.1',
     prerelease: false,
     draft: false,
     assets: [
-      { name: 'DarkMatter-0.6.0-macOS.dmg', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.0-macOS.dmg`, size: 3575066 },
-      { name: 'DarkMatter-0.6.0-macOS.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.0-macOS.zip`, size: 3126862 },
-      { name: 'DarkMatter-0.6.0-macOS.sha256', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.0-macOS.sha256`, size: 186 },
-      { name: 'dmctl-0.6.0-linux-x86_64.tar.gz', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.0-linux-x86_64.tar.gz`, size: 1311419 },
-      { name: 'dmctl-0.6.0-windows-x86_64.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.0-windows-x86_64.zip`, size: 1188701 }
+      { name: 'DarkMatter-0.6.1-macOS.dmg', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.1-macOS.dmg`, size: 3575066 },
+      { name: 'DarkMatter-0.6.1-macOS.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.1-macOS.zip`, size: 3126862 },
+      { name: 'DarkMatter-0.6.1-macOS.sha256', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.1-macOS.sha256`, size: 186 },
+      { name: 'dmctl-0.6.1-linux-x86_64.tar.gz', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.1-linux-x86_64.tar.gz`, size: 1311419 },
+      { name: 'dmctl-0.6.1-windows-x86_64.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.1-windows-x86_64.zip`, size: 1188701 }
     ]
   };
 
@@ -328,7 +328,7 @@
     chat: {
       tab: 'tab-chat',
       title: 'Chat that keeps up',
-      description: 'Native threads, reactions, editing, markdown, drafts and live WebSocket updates keep busy workspaces calm.',
+      description: 'Native threads, richer emoji reactions, editing, markdown, drafts, AI message actions, and live WebSocket updates keep busy workspaces calm.',
       window: '# engineering — Dark Matter',
       image: 'screenshots/main-matrix.png',
       alt: 'Dark Matter chat view with the Matrix theme'
@@ -675,7 +675,7 @@
 
   function applyRelease(release) {
     state.release = release || FALLBACK_RELEASE;
-    const version = String(state.release.tag_name || state.release.name || '0.6.0').replace(/^v/i, '');
+    const version = String(state.release.tag_name || state.release.name || '0.6.1').replace(/^v/i, '');
     const versionLabel = `v${version}`;
     $$('[data-release-version]').forEach((element) => { element.textContent = versionLabel; });
     const heroVersion = $('#hero-version');
