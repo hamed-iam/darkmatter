@@ -74,7 +74,7 @@ struct StatusDot: View {
         case .online: return palette.online
         case .away: return palette.away
         case .dnd: return palette.dnd
-        case .offline: return Color.secondary.opacity(0.55)
+        case .offline: return palette.textTertiary.opacity(0.6)
         }
     }
 }
@@ -87,7 +87,7 @@ struct UnreadBadge: View {
         if count > 0 {
             Text(count > 99 ? "99+" : "\(count)")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(palette.mentionText)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1.5)
                 .background(Capsule().fill(palette.mention))
@@ -141,6 +141,7 @@ struct FlowLayout: Layout {
 }
 
 struct ChannelIcon: View {
+    @Environment(\.palette) private var palette
     let channel: Channel
     let currentUserID: String?
 
@@ -148,12 +149,12 @@ struct ChannelIcon: View {
         if channel.isDirect, let other = channel.otherParticipantIDs(currentUserID: currentUserID ?? "").first {
             Image(systemName: "person.fill")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .frame(width: 16)
         } else {
             Image(systemName: channel.symbolName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .frame(width: 16)
         }
     }

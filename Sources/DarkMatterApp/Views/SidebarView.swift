@@ -9,6 +9,7 @@ struct SidebarView: View {
     let onSettings: () -> Void
 
     @State private var searchHovering = false
+    @State private var showProfileMenu = false
 
     private var teamID: String { store.selectedTeamID ?? "" }
 
@@ -100,7 +101,7 @@ struct SidebarView: View {
                         .lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                 }
             }
             .menuStyle(.borderlessButton)
@@ -110,7 +111,7 @@ struct SidebarView: View {
             Button(action: onQuickSwitcher) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(palette.hoverFill))
             }
@@ -144,9 +145,9 @@ struct SidebarView: View {
                 Spacer()
                 Text("⌘⇧F")
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(palette.textTertiary)
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(palette.textSecondary)
             .padding(.horizontal, 9)
             .padding(.vertical, 6.5)
             .background(
@@ -177,7 +178,7 @@ struct SidebarView: View {
                 .font(.system(size: 10.5, weight: .bold))
                 .tracking(0.6)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(palette.textSecondary)
         .padding(.horizontal, 8)
         .padding(.top, 14)
         .padding(.bottom, 4)
@@ -186,7 +187,7 @@ struct SidebarView: View {
     private func emptyHint(_ text: String) -> some View {
         Text(text)
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(palette.textTertiary)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
     }
@@ -200,25 +201,8 @@ struct SidebarView: View {
     private var footer: some View {
         HStack(spacing: 9) {
             if let user = store.currentUser {
-                Menu {
-                    Section("Set status") {
-                        ForEach(PresenceStatus.allCases, id: \.self) { status in
-                            Button {
-                                Task { await store.setStatus(status) }
-                            } label: {
-                                Label {
-                                    Text(store.myStatus == status ? "\(status.label) ✓" : status.label)
-                                } icon: {
-                                    Image(systemName: statusIcon(status))
-                                }
-                            }
-                        }
-                    }
-                    Divider()
-                    Button("Settings…", action: onSettings)
-                    Button("Sign Out") {
-                        Task { await store.signOut() }
-                    }
+                Button {
+                    showProfileMenu.toggle()
                 } label: {
                     HStack(spacing: 9) {
                         AvatarView(
@@ -231,23 +215,34 @@ struct SidebarView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(user.bestName)
                                 .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(palette.textPrimary)
                                 .lineLimit(1)
                             Text(store.myStatus == .online ? "Online" : store.myStatus.label)
                                 .font(.system(size: 11))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(palette.textSecondary)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(palette.textTertiary)
                     }
+                    .contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
+                .buttonStyle(.plain)
+                .help("Status and account")
+                .popover(isPresented: $showProfileMenu, arrowEdge: .top) {
+                    profileMenu
+                        .padding(10)
+                        .frame(width: 220)
+                        .background(palette.panelBackground)
+                }
             }
             ConnectionIndicator(state: store.connectionState)
             Button(action: onSettings) {
                 Image(systemName: "gearshape")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(palette.hoverFill))
             }
@@ -265,6 +260,81 @@ struct SidebarView: View {
         case .away: return "clock.fill"
         case .dnd: return "minus.circle.fill"
         case .offline: return "moon.fill"
+        }
+    }
+
+    private var profileMenu: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("SET STATUS")
+                .font(.system(size: 10, weight: .bold))
+                .tracking(0.6)
+                .foregroundStyle(palette.textTertiary)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 4)
+
+            ForEach(PresenceStatus.allCases, id: \.self) { status in
+                let selected = store.myStatus == status
+                Button {
+                    showProfileMenu = false
+                    Task { await store.setStatus(status) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: statusIcon(status))
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 16)
+                            .foregroundStyle(selected ? palette.accent : palette.textSecondary)
+                        Text(status.label)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(palette.textPrimary)
+                        Spacer()
+                        if selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(palette.accent)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(selected ? palette.accentSoft : Color.clear)
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            Divider()
+                .overlay(palette.separator)
+                .padding(.vertical, 4)
+
+            Button {
+                showProfileMenu = false
+                onSettings()
+            } label: {
+                Label("Settings…", systemImage: "gearshape")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(palette.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showProfileMenu = false
+                Task { await store.signOut() }
+            } label: {
+                Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(palette.dnd)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
@@ -285,7 +355,7 @@ private struct ConnectionIndicator: View {
         switch state {
         case .connected: return palette.online
         case .connecting, .reconnecting: return palette.away
-        case .disconnected: return Color.secondary.opacity(0.5)
+        case .disconnected: return palette.textTertiary.opacity(0.7)
         }
     }
 
@@ -309,7 +379,7 @@ private struct SidebarChannelRow: View {
     private var unread: Int { store.unreadCount(for: channel.id) }
     private var mentions: Int { store.mentionCount(for: channel.id) }
     private var name: String { store.displayName(for: channel) }
-    private var selectedForeground: Color { palette.onAccent }
+    private var selectedForeground: Color { palette.sidebarSelectionForeground }
 
     var body: some View {
         Button {
@@ -321,11 +391,11 @@ private struct SidebarChannelRow: View {
                     .font(.system(size: 13.5, weight: unread > 0 || isSelected ? .semibold : .regular))
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .foregroundStyle(isSelected ? selectedForeground : (unread > 0 ? Color.primary : Color.primary.opacity(0.78)))
+                    .foregroundStyle(isSelected ? selectedForeground : (unread > 0 ? palette.textPrimary : palette.textPrimary.opacity(0.82)))
                 if store.isMuted(channelId: channel.id) {
                     Image(systemName: "bell.slash.fill")
                         .font(.system(size: 9.5))
-                        .foregroundStyle(isSelected ? selectedForeground.opacity(0.7) : Color.secondary)
+                        .foregroundStyle(isSelected ? selectedForeground.opacity(0.75) : palette.textSecondary)
                 }
                 Spacer(minLength: 4)
                 if mentions > 0 {
@@ -347,8 +417,10 @@ private struct SidebarChannelRow: View {
             .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(isSelected ? palette.accent : (hovering ? palette.hoverFill : Color.clear))
+                    .fill(isSelected ? palette.sidebarSelectionFill : (hovering ? palette.hoverFill : Color.clear))
             )
+            .animation(.easeOut(duration: 0.14), value: isSelected)
+            .animation(.easeOut(duration: 0.12), value: hovering)
             .overlay(alignment: .leading) {
                 if !isSelected && unread > 0 && mentions == 0 {
                     Capsule()
@@ -385,12 +457,12 @@ private struct SidebarChannelRow: View {
                 seed: otherID,
                 status: user != nil ? store.status(for: otherID) : nil,
                 size: 20,
-                ringColor: isSelected ? palette.accent : palette.sidebarBackground
+                ringColor: isSelected ? (palette.sidebarSelectionTinted ? palette.sidebarBackground : palette.accent) : palette.sidebarBackground
             )
         } else {
             Image(systemName: channel.isGroup ? "person.2.fill" : channel.symbolName)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(isSelected ? selectedForeground.opacity(0.95) : Color.secondary)
+                .foregroundStyle(isSelected ? selectedForeground.opacity(0.95) : palette.textSecondary)
                 .frame(width: 18)
         }
     }

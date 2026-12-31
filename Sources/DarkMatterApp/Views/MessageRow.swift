@@ -20,6 +20,9 @@ struct MessageRow: View {
     private var isOwn: Bool { post.userId == store.currentUserID }
     private var isFailed: Bool { post.didFailToSend }
 
+    private var bubbleFill: Color { isOwn ? palette.outgoingBubble : palette.incomingBubble }
+    private var bubbleText: Color { isOwn ? palette.outgoingBubbleText : palette.incomingBubbleText }
+
     var body: some View {
         Group {
             if post.isSystemMessage {
@@ -41,7 +44,7 @@ struct MessageRow: View {
                     if hovering {
                         Text(DMTime.time(post.createAt))
                             .font(.system(size: 10))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(palette.textTertiary)
                     } else {
                         Color.clear
                     }
@@ -63,18 +66,19 @@ struct MessageRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(authorName)
                             .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(palette.textPrimary)
                         Text(DMTime.time(post.createAt))
                             .font(.system(size: 10.5))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(palette.textSecondary)
                         if post.wasEdited && !post.isPending {
                             Text("(edited)")
                                 .font(.system(size: 10.5))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(palette.textTertiary)
                         }
                         if post.isPinned {
                             Image(systemName: "pin.fill")
                                 .font(.system(size: 9))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(palette.away)
                                 .help("Pinned")
                         }
                     }
@@ -83,7 +87,7 @@ struct MessageRow: View {
                 if post.message.isEmpty && !post.files.isEmpty {
                     EmptyView()
                 } else {
-                    MarkdownMessageText(text: post.message, dimmed: post.isPending && !isFailed)
+                    messageContent
                 }
 
                 if !post.files.isEmpty {
@@ -133,6 +137,38 @@ struct MessageRow: View {
     }
 
     @ViewBuilder
+    private var messageContent: some View {
+        let dimmed = post.isPending && !isFailed
+        if palette.messageStyle == .bubbles {
+            HStack(alignment: .bottom, spacing: 0) {
+                if isOwn { Spacer(minLength: 44) }
+                MarkdownMessageText(
+                    text: post.message,
+                    dimmed: dimmed,
+                    color: bubbleText,
+                    fillWidth: false
+                )
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                    RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
+                        .fill(bubbleFill)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
+                        .strokeBorder(isOwn ? Color.clear : palette.border.opacity(0.5), lineWidth: 1)
+                )
+                .shadow(color: palette.shadow.opacity(0.35), radius: 1.5, y: 1)
+                if !isOwn { Spacer(minLength: 44) }
+            }
+            .padding(.top, 1)
+            .padding(.bottom, 2)
+        } else {
+            MarkdownMessageText(text: post.message, dimmed: dimmed, color: palette.textPrimary)
+        }
+    }
+
+    @ViewBuilder
     private var pendingStatus: some View {
         if post.isPending {
             if isFailed {
@@ -154,7 +190,7 @@ struct MessageRow: View {
             } else {
                 Label("Sending…", systemImage: "clock")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
             }
         }
     }
@@ -165,7 +201,7 @@ struct MessageRow: View {
                 HStack(spacing: 8) {
                     Image(systemName: file.isImage ? "photo" : "doc")
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(file.name)
                             .font(.system(size: 12.5, weight: .medium))
@@ -173,7 +209,7 @@ struct MessageRow: View {
                         if !file.formattedSize.isEmpty {
                             Text(file.formattedSize)
                                 .font(.system(size: 10.5))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(palette.textSecondary)
                         }
                     }
                 }
@@ -208,7 +244,7 @@ struct MessageRow: View {
                             .font(.system(size: 13))
                         Text("\(summary.userIds.count)")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(mine ? palette.accent : Color.secondary)
+                            .foregroundStyle(mine ? palette.accent : palette.textSecondary)
                     }
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -282,7 +318,7 @@ struct MessageRow: View {
             .opacity(isOwn ? 1 : 0)
             .disabled(!isOwn)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(palette.textSecondary)
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .background(
@@ -338,12 +374,14 @@ struct MessageRow: View {
                 HStack(spacing: 6) {
                     Text(authorName)
                         .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.textPrimary)
                     Text("Editing")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(palette.accent)
                 }
                 TextField("Message", text: $editText, axis: .vertical)
                     .textFieldStyle(.plain)
+                    .foregroundStyle(palette.textPrimary)
                     .font(.system(size: 13.5))
                     .lineLimit(1...10)
                     .focused($editFocused)
@@ -365,6 +403,7 @@ struct MessageRow: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
                     .tint(palette.accent)
+                    .foregroundStyle(palette.onAccent)
                     .disabled(editText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
@@ -382,7 +421,7 @@ struct MessageRow: View {
             MarkdownMessageText(text: post.message, dimmed: true)
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(palette.textSecondary)
         .frame(maxWidth: .infinity, alignment: .center)
         .padding(.vertical, 6)
         .padding(.horizontal, 24)
@@ -400,6 +439,15 @@ private struct ReactionSummary: Identifiable {
 struct MarkdownMessageText: View {
     let text: String
     var dimmed: Bool = false
+    var color: Color? = nil
+    var fillWidth: Bool = true
+
+    private var resolvedColor: Color {
+        if let color {
+            return color.opacity(dimmed ? 0.62 : 1)
+        }
+        return dimmed ? Color.secondary : Color.primary
+    }
 
     var body: some View {
         let expanded = EmojiCatalog.replacingShortcodes(in: text)
@@ -415,11 +463,11 @@ struct MarkdownMessageText: View {
             }
         }
         .font(.system(size: 14))
-        .foregroundStyle(dimmed ? Color.secondary : Color.primary)
+        .foregroundStyle(resolvedColor)
         .lineSpacing(3)
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: fillWidth ? .infinity : nil, alignment: .leading)
     }
 }
 

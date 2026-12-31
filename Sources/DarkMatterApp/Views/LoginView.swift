@@ -28,6 +28,13 @@ struct LoginView: View {
             )
             .ignoresSafeArea()
 
+            ThemeBackdropView(
+                kind: palette.backdropKind,
+                tint: palette.backdropTint,
+                opacity: palette.backdropOpacity * 0.85
+            )
+            .ignoresSafeArea()
+
             // Soft accent glow behind the mark.
             Circle()
                 .fill(palette.loginGlow)
@@ -52,7 +59,7 @@ struct LoginView: View {
                         )
                         .shadow(color: palette.shadow, radius: 16, y: 8)
                     Text("Dark Matter")
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.system(size: 32, weight: .bold, design: palette.displayFontDesign))
                         .foregroundStyle(palette.loginTitle)
                     Text("A fast, native Mattermost client")
                         .font(.callout)
@@ -62,26 +69,26 @@ struct LoginView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     fieldLabel("Server")
                     TextField("https://chat.example.com", text: $serverURL)
-                        .textFieldStyle(.roundedBorder)
                         .disableAutocorrection(true)
                         .onSubmit(submit)
+                        .loginFieldStyle(palette)
 
                     fieldLabel("Email or username")
                     TextField("you@example.com", text: $loginId)
-                        .textFieldStyle(.roundedBorder)
                         .disableAutocorrection(true)
                         .onSubmit(submit)
+                        .loginFieldStyle(palette)
 
                     fieldLabel("Password")
                     SecureField("Password", text: $password)
-                        .textFieldStyle(.roundedBorder)
                         .onSubmit(submit)
+                        .loginFieldStyle(palette)
 
                     if showMFA || needsMFA {
                         fieldLabel("Two-factor code")
                         TextField("123456", text: $mfaToken)
-                            .textFieldStyle(.roundedBorder)
                             .onSubmit(submit)
+                            .loginFieldStyle(palette)
                     }
 
                     if let error = store.authError {
@@ -116,8 +123,14 @@ struct LoginView: View {
                 }
                 .padding(24)
                 .frame(width: 380)
-                .background(palette.loginCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(palette.loginCardBorder, lineWidth: 1))
+                .background(
+                    palette.loginCard,
+                    in: RoundedRectangle(cornerRadius: max(14, palette.cornerRadius + 3), style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: max(14, palette.cornerRadius + 3), style: .continuous)
+                        .stroke(palette.loginCardBorder, lineWidth: 1)
+                )
                 .shadow(color: palette.shadow, radius: 24, y: 12)
 
                 Text("Connects directly to your Mattermost server. Credentials are only used to obtain a session token saved in Application Support.")
@@ -153,5 +166,24 @@ struct LoginView: View {
                 mfaToken = ""
             }
         }
+    }
+}
+
+private extension View {
+    func loginFieldStyle(_ palette: ThemePalette) -> some View {
+        self
+            .textFieldStyle(.plain)
+            .font(.system(size: 13.5))
+            .foregroundStyle(palette.loginTitle)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: max(8, min(palette.inputCornerRadius, 14)), style: .continuous)
+                    .fill(palette.surface.opacity(palette.isDark ? 0.86 : 0.92))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: max(8, min(palette.inputCornerRadius, 14)), style: .continuous)
+                    .strokeBorder(palette.loginCardBorder, lineWidth: 1)
+            )
     }
 }

@@ -7,6 +7,7 @@ struct QuickSwitcherView: View {
     @Environment(\.palette) private var palette
     @Binding var isPresented: Bool
     @State private var query = ""
+    @State private var hoveredChannelID: String?
     @FocusState private var focused: Bool
 
     private var matches: [Channel] {
@@ -35,12 +36,13 @@ struct QuickSwitcherView: View {
                         .foregroundStyle(palette.accent)
                     TextField("Jump to a channel or conversation…", text: $query)
                         .textFieldStyle(.plain)
+                        .foregroundStyle(palette.textPrimary)
                         .font(.system(size: 17))
                         .focused($focused)
                         .onSubmit { if let first = matches.first { open(first) } }
                     Text("esc")
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(RoundedRectangle(cornerRadius: 4).fill(palette.hoverFill))
@@ -56,7 +58,7 @@ struct QuickSwitcherView: View {
                         if matches.isEmpty {
                             Text("No matching channels")
                                 .font(.callout)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(palette.textSecondary)
                                 .padding(.vertical, 28)
                         } else {
                             ForEach(Array(matches.enumerated()), id: \.element.id) { index, channel in
@@ -70,17 +72,24 @@ struct QuickSwitcherView: View {
             }
             .frame(width: 500)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: max(palette.cornerRadius, 12), style: .continuous)
                     .fill(palette.panelBackground)
                     .shadow(color: palette.shadow, radius: 30, y: 10)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: max(palette.cornerRadius, 12), style: .continuous)
                     .strokeBorder(palette.border, lineWidth: 1)
             )
             .offset(y: -60)
         }
-        .onAppear { focused = true }
+        .onAppear {
+            focused = true
+            DispatchQueue.main.async { focused = true }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            if !Task.isCancelled { focused = true }
+        }
         .onExitCommand { isPresented = false }
     }
 
@@ -93,19 +102,19 @@ struct QuickSwitcherView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(store.displayName(for: channel))
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     if !channel.isDirectOrGroup && channel.purposeNonEmpty {
                         Text(MessageText.plainText(from: channel.purpose, maxLength: 80))
                             .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(palette.textSecondary)
                             .lineLimit(1)
                     }
                 }
                 Spacer()
                 Text(channel.kindLabel)
                     .font(.system(size: 10.5))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(palette.textTertiary)
                 if store.unreadCount(for: channel.id) > 0 {
                     UnreadBadge(count: store.mentionCount(for: channel.id) > 0 ? store.mentionCount(for: channel.id) : store.unreadCount(for: channel.id))
                 }
@@ -116,10 +125,17 @@ struct QuickSwitcherView: View {
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isFirst && !query.isEmpty ? palette.accentSoft : Color.clear)
+                    .fill(isFirst && !query.isEmpty ? palette.accentSoft : (hoveredChannelID == channel.id ? palette.hoverFill : Color.clear))
             )
         }
         .buttonStyle(.plain)
+        .onHover { hovering in
+            if hovering {
+                hoveredChannelID = channel.id
+            } else if hoveredChannelID == channel.id {
+                hoveredChannelID = nil
+            }
+        }
     }
 
     private func open(_ channel: Channel) {

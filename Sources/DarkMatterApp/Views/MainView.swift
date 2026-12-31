@@ -52,8 +52,10 @@ struct MainView: View {
             if showQuickSwitcher {
                 QuickSwitcherView(isPresented: $showQuickSwitcher)
                     .environment(store)
+                    .transition(.opacity.combined(with: .scale(scale: 0.975, anchor: .top)))
             }
         }
+        .animation(.easeOut(duration: 0.16), value: showQuickSwitcher)
         .onReceive(NotificationCenter.default.publisher(for: .dmShowQuickSwitcher)) { _ in
             showQuickSwitcher.toggle()
         }
@@ -73,18 +75,24 @@ private struct EmptyStateView: View {
                 .background(Circle().fill(palette.accentSoft))
             Text("No channel selected")
                 .font(.title3.weight(.semibold))
+                .foregroundStyle(palette.textPrimary)
             Text("Pick a channel or conversation from the sidebar to start chatting.")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)
             if store.teams.isEmpty && store.phase == .ready {
                 Text("Your account isn’t a member of any team yet.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(palette.textTertiary)
             }
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.chatBackground)
+        .background {
+            ZStack {
+                palette.chatBackground
+                ThemeBackdropView(kind: palette.backdropKind, tint: palette.backdropTint, opacity: palette.backdropOpacity)
+            }
+        }
     }
 }

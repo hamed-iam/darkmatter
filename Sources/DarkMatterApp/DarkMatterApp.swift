@@ -29,6 +29,7 @@ struct DarkMatterApp: App {
     @State private var store: ChatStore
 
     init() {
+        AppearanceStorage.migrateIfNeeded()
         let store = ChatStore(
             cache: FileChatCache(),
             sessionStore: FileSessionStore(),

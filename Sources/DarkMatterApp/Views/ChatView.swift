@@ -77,11 +77,12 @@ struct ChatView: View {
                 HStack(spacing: 6) {
                     Text(channel.isDirectOrGroup ? store.displayName(for: channel) : "#\(channel.name.isEmpty ? store.displayName(for: channel) : channel.name)")
                         .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     if store.isMuted(channelId: channel.id) {
                         Image(systemName: "bell.slash.fill")
                             .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(palette.textSecondary)
                             .help("Muted")
                     }
                     if store.isFavorite(channelId: channel.id) {
@@ -94,16 +95,16 @@ struct ChatView: View {
                 if channel.isDirectOrGroup {
                     Text(store.status(for: channel.otherParticipantIDs(currentUserID: store.currentUserID ?? "").first ?? "").label)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                 } else if !channel.header.isEmpty {
                     Text(MessageText.plainText(from: channel.header, maxLength: 140).replacingOccurrences(of: "\n", with: " "))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                         .lineLimit(1)
                 } else if !channel.purpose.isEmpty {
                     Text(MessageText.plainText(from: channel.purpose, maxLength: 140).replacingOccurrences(of: "\n", with: " "))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(palette.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -125,7 +126,7 @@ struct ChatView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(palette.hoverFill))
         }
@@ -184,7 +185,16 @@ struct ChatView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
             }
-            .background(palette.chatBackground)
+            .background {
+                ZStack {
+                    palette.chatBackground
+                    ThemeBackdropView(
+                        kind: palette.backdropKind,
+                        tint: palette.backdropTint,
+                        opacity: palette.backdropOpacity
+                    )
+                }
+            }
             .onAppear { scrollToBottom(proxy, animated: false) }
             .task(id: channel.id) {
                 // Give the lazy stack a chance to materialise before jumping to the newest post.
@@ -223,7 +233,7 @@ struct ChatView: View {
                     .foregroundStyle(palette.accent)
                 Text(text)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
                 Spacer()
             }
             .padding(.horizontal, 18)
@@ -241,7 +251,7 @@ struct DateSeparatorView: View {
             Rectangle().fill(palette.separator).frame(height: 1)
             Text(DMTime.day(milliseconds))
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .fixedSize()
             Rectangle().fill(palette.separator).frame(height: 1)
         }

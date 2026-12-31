@@ -30,14 +30,20 @@ struct RootView: View {
                 .controlSize(.large)
             Text("Loading your workspace…")
                 .font(.headline)
+                .foregroundStyle(palette.textPrimary)
             if let server = store.serverURL?.host() {
                 Text(server)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.chatBackground)
+        .background {
+            ZStack {
+                palette.chatBackground
+                ThemeBackdropView(kind: palette.backdropKind, tint: palette.backdropTint, opacity: palette.backdropOpacity)
+            }
+        }
     }
 
     private func failureView(_ message: String) -> some View {
@@ -47,9 +53,10 @@ struct RootView: View {
                 .foregroundStyle(palette.away)
             Text("Couldn’t reach the server")
                 .font(.title3.weight(.semibold))
+                .foregroundStyle(palette.textPrimary)
             Text(message)
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             HStack {
@@ -57,12 +64,19 @@ struct RootView: View {
                     Task { await store.refreshAll(initial: true) }
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(palette.accent)
+                .foregroundStyle(palette.onAccent)
                 Button("Sign Out") {
                     Task { await store.signOut() }
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.chatBackground)
+        .background {
+            ZStack {
+                palette.chatBackground
+                ThemeBackdropView(kind: palette.backdropKind, tint: palette.backdropTint, opacity: palette.backdropOpacity)
+            }
+        }
     }
 }

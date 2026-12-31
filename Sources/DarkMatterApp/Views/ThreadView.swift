@@ -25,7 +25,16 @@ struct ThreadView: View {
             )
             .id(rootID)
         }
-        .background(palette.threadBackground)
+        .background {
+            ZStack {
+                palette.threadBackground
+                ThemeBackdropView(
+                    kind: palette.backdropKind,
+                    tint: palette.backdropTint,
+                    opacity: palette.backdropOpacity * 0.8
+                )
+            }
+        }
         .confirmationDialog(
             "Delete this reply?",
             isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
@@ -55,9 +64,10 @@ struct ThreadView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Thread")
                     .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(palette.textPrimary)
                 Text(channel.isDirectOrGroup ? store.displayName(for: channel) : "#\(channel.name)")
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
             }
             Spacer()
             Button {
@@ -65,6 +75,7 @@ struct ThreadView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(palette.textSecondary)
                     .frame(width: 24, height: 24)
                     .background(Circle().fill(palette.hoverFill))
             }
@@ -84,10 +95,9 @@ struct ThreadView: View {
                 ProgressView()
                 Text("Loading thread…")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(palette.textSecondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(palette.threadBackground)
         } else {
             let items = messages
             ScrollViewReader { proxy in

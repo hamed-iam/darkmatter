@@ -24,6 +24,7 @@ struct ComposerView: View {
         HStack(alignment: .bottom, spacing: 8) {
             TextField(placeholder, text: $text, axis: .vertical)
                 .textFieldStyle(.plain)
+                .foregroundStyle(palette.textPrimary)
                 .font(.system(size: 13.5))
                 .lineLimit(1...8)
                 .focused($focused)
@@ -31,20 +32,21 @@ struct ComposerView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    RoundedRectangle(cornerRadius: palette.inputCornerRadius, style: .continuous)
                         .fill(palette.surface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .stroke(focused ? palette.accent.opacity(0.7) : palette.border, lineWidth: focused ? 1.5 : 1)
+                    RoundedRectangle(cornerRadius: palette.inputCornerRadius, style: .continuous)
+                        .stroke(focused ? palette.accent.opacity(0.75) : palette.border, lineWidth: focused ? 1.5 : 1)
                 )
-                .shadow(color: palette.isDark ? .black.opacity(0.18) : .black.opacity(0.04), radius: 3, y: 1)
+                .shadow(color: palette.shadow.opacity(0.45), radius: 2, y: 1)
+                .animation(.easeOut(duration: 0.14), value: focused)
 
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 28))
                     .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(canSend ? palette.accent : Color.secondary.opacity(0.35))
+                    .foregroundStyle(canSend ? palette.accent : palette.textTertiary.opacity(0.55))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)

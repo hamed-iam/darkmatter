@@ -47,7 +47,7 @@ extension Color {
     static func avatar(for seed: String) -> Color {
         let hash = seed.utf8.reduce(UInt32(2166136261)) { ($0 ^ UInt32($1)) &* 16777619 }
         let hue = Double(hash % 360) / 360.0
-        return Color(hue: hue, saturation: 0.52, brightness: 0.72)
+        return Color(hue: hue, saturation: 0.58, brightness: 0.48)
     }
 }
 

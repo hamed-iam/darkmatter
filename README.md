@@ -1,7 +1,7 @@
 # Dark Matter
 
-**A fast, beautiful, native Mattermost desktop client.**  
-Tiny footprint. Instant launch. Five themes. No Electron.
+**A fast, beautiful, native Mattermost desktop client.**<br>
+Tiny footprint. Instant launch. Ten themes. No Electron.
 
 [![CI](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml/badge.svg)](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/hamed-iam/darkmatter)](https://github.com/hamed-iam/darkmatter/releases/latest)
@@ -19,9 +19,10 @@ backend. Sign in with your server URL and start chatting.
 - **Truly native on macOS** — built with SwiftUI and AppKit, not a web page in a browser shell.
   It launches in about **0.3 seconds** and sits around **~90–115 MB** of memory with a busy
   workspace open.
-- **Feels like your app** — five themes, six accent colors, native notifications, native menus,
-  keyboard shortcuts, and a proper dark/light look that follows macOS when you want it to.
-- **Small download** — the macOS app is **~5.6 MB** and the installer is **~2.7 MB**. No bundled
+- **Feels like your app** — ten handcrafted themes, each with Light and Dark variants, a global
+  Light / Dark / System appearance selector, the theme's accent or six accent colors, native
+  notifications, native menus, keyboard shortcuts, and real message bubbles where they fit.
+- **Small download** — the macOS app is **~6.1 MB** and the installer is **~2.8 MB**. No bundled
   browser runtime.
 - **Real-time everything** — new messages, edits, reactions, threads, typing indicators and
   presence update live over the Mattermost WebSocket.
@@ -54,21 +55,35 @@ Grab the latest release from the **[Releases page](https://github.com/hamed-iam/
 
 ## Themes
 
-Make it yours: open **Settings → Appearance** (or press **⌘,**). Themes switch instantly, and your
-choice is remembered across launches.
+Make it yours: open **Settings → Appearance** (or press **⌘,**). Pick one of ten themes, then choose
+**Light**, **Dark**, or **System** appearance. System follows your macOS appearance automatically and
+updates live when macOS switches. Switching appearance never changes your selected theme, and your
+theme, appearance, and accent are remembered across launches. Every light/dark pairing is tuned for
+readable contrast and comfortable typography.
 
-| Midnight (default) | Daylight |
-| --- | --- |
-| ![Midnight](docs/screenshots/main-midnight.png) | ![Daylight](docs/screenshots/main-daylight.png) |
-| **Graphite** | **AMOLED** |
-| ![Graphite](docs/screenshots/main-graphite.png) | ![AMOLED](docs/screenshots/main-amoled.png) |
+### Signature themes
 
-- **Midnight** — deep indigo dark, the default.
-- **Daylight** — crisp, airy light theme.
-- **Graphite** — neutral charcoal for a more understated look.
-- **AMOLED** — true black, made for OLED displays and late-night scrolling.
-- **System** — follows your macOS light/dark appearance automatically.
-- **Six accents** — Indigo, Violet, Blue, Teal, Pink and Amber.
+| Theme | Light | Dark |
+| --- | --- | --- |
+| **iMessage** · Clean bubbles & Apple blue | <img src="docs/screenshots/themes/imessage-light.jpg" width="360" alt="iMessage theme, light appearance"> | <img src="docs/screenshots/themes/imessage-dark.jpg" width="360" alt="iMessage theme, dark appearance"> |
+| **One Piece** · Parchment, gold & open seas | <img src="docs/screenshots/themes/one-piece-light.jpg" width="360" alt="One Piece theme, light appearance"> | <img src="docs/screenshots/themes/one-piece-dark.jpg" width="360" alt="One Piece theme, dark appearance"> |
+| **Demon Slayer** · Washi paper & flame | <img src="docs/screenshots/themes/demon-slayer-light.jpg" width="360" alt="Demon Slayer theme, light appearance"> | <img src="docs/screenshots/themes/demon-slayer-dark.jpg" width="360" alt="Demon Slayer theme, dark appearance"> |
+| **Solo Leveling** · Abyss blue & monarch glow | <img src="docs/screenshots/themes/solo-leveling-light.jpg" width="360" alt="Solo Leveling theme, light appearance"> | <img src="docs/screenshots/themes/solo-leveling-dark.jpg" width="360" alt="Solo Leveling theme, dark appearance"> |
+| **Sakura** · Soft pink & drifting petals | <img src="docs/screenshots/themes/sakura-light.jpg" width="360" alt="Sakura theme, light appearance"> | <img src="docs/screenshots/themes/sakura-dark.jpg" width="360" alt="Sakura theme, dark appearance"> |
+| **Gotham** · Bat-signal noir | <img src="docs/screenshots/themes/gotham-light.jpg" width="360" alt="Gotham theme, light appearance"> | <img src="docs/screenshots/themes/gotham-dark.jpg" width="360" alt="Gotham theme, dark appearance"> |
+
+### Classic themes
+
+| Theme | Light | Dark |
+| --- | --- | --- |
+| **Midnight** · Deep indigo calm (default) | <img src="docs/screenshots/themes/midnight-light.jpg" width="360" alt="Midnight theme, light appearance"> | <img src="docs/screenshots/themes/midnight-dark.jpg" width="360" alt="Midnight theme, dark appearance"> |
+| **Graphite** · Neutral charcoal | <img src="docs/screenshots/themes/graphite-light.jpg" width="360" alt="Graphite theme, light appearance"> | <img src="docs/screenshots/themes/graphite-dark.jpg" width="360" alt="Graphite theme, dark appearance"> |
+| **AMOLED** · True black for OLED displays | <img src="docs/screenshots/themes/amoled-light.jpg" width="360" alt="AMOLED theme, light appearance"> | <img src="docs/screenshots/themes/amoled-dark.jpg" width="360" alt="AMOLED theme, dark appearance"> |
+| **Daylight** · Crisp sky light | <img src="docs/screenshots/themes/daylight-light.jpg" width="360" alt="Daylight theme, light appearance"> | <img src="docs/screenshots/themes/daylight-dark.jpg" width="360" alt="Daylight theme, dark appearance"> |
+
+- **Global appearance** — Light, Dark, or System, independent of the selected theme.
+- **Accents** — use the theme's own accent, or override it with Indigo, Violet, Blue, Teal, Pink, or Amber.
+- **Distinctive details** — message bubbles for iMessage and Sakura, and subtle canvas backdrops for One Piece (open seas), Demon Slayer (flames), Solo Leveling (portal rings), Sakura (drifting petals), and Gotham (bat-signal skyline).
 
 <p align="center">
   <img src="docs/screenshots/settings-appearance.png" width="46%" alt="Appearance settings — dark">
@@ -79,9 +94,9 @@ choice is remembered across launches.
 ### Login, in both moods
 
 <p align="center">
-  <img src="docs/screenshots/login-dark.jpg" width="46%" alt="Dark login screen">
+  <img src="docs/screenshots/login-dark.jpg" width="46%" alt="Gotham dark login screen">
   &nbsp;
-  <img src="docs/screenshots/login-light.jpg" width="46%" alt="Light login screen">
+  <img src="docs/screenshots/login-light.jpg" width="46%" alt="Sakura light login screen">
 </p>
 
 ---
@@ -133,8 +148,8 @@ with a realistic workspace (several channels, DMs and threads).
 
 | Metric | Dark Matter | Notes |
 | --- | --- | --- |
-| App bundle size | **5.6 MB** | Single native binary + icon |
-| macOS installer (DMG) | **2.7 MB** | ZIP is 2.3 MB |
+| App bundle size | **6.1 MB** | Single native binary + icon |
+| macOS installer (DMG) | **2.8 MB** | ZIP is 2.4 MB |
 | Launch to window onscreen | **~0.3 s** | Median of 3 runs: 309 / 330 / 291 ms |
 | Memory (RSS), workspace open | **~90–115 MB** | After initial load; 0% CPU at idle |
 | Unit tests | **48 passing** | No network required |
@@ -244,7 +259,7 @@ Every push and pull request runs GitHub Actions:
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Pushing a tag like `v0.2.0` runs the release workflow, which builds and publishes all artifacts to
+Pushing a tag like `v0.3.0` runs the release workflow, which builds and publishes all artifacts to
 GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
 `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
