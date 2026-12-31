@@ -44,63 +44,36 @@ struct UpdateBannerView: View {
 
                 switch updates.phase {
                 case .available:
-            if let release = updates.availableRelease {
-                Text(release.summary)
-                    .font(.system(size: 12))
-                    .foregroundStyle(palette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lineLimit(3)
-
-                if updates.isHomebrewManaged {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Managed by Homebrew. Update with:")
-                            .font(.system(size: 11.5))
+                    if let release = updates.availableRelease {
+                        Text(release.summary)
+                            .font(.system(size: 12))
                             .foregroundStyle(palette.textSecondary)
-                        HStack(spacing: 6) {
-                            Text(updates.homebrewUpgradeCommand)
-                                .font(.system(size: 11.5, weight: .medium, design: .monospaced))
-                                .foregroundStyle(palette.textPrimary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(palette.surface))
-                                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(palette.border, lineWidth: 1))
-                                .textSelection(.enabled)
-                            Button(updates.copiedHomebrewCommand ? "Copied" : "Copy Command") {
-                                updates.copyHomebrewUpgradeCommand()
+                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3)
+                        HStack(spacing: 8) {
+                            Button {
+                                updates.downloadButtonTapped()
+                            } label: {
+                                Label("Download & Install", systemImage: "arrow.down.circle.fill")
                             }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
                             .tint(palette.accent)
                             .foregroundStyle(palette.onAccent)
-                        }
-                    }
-                } else {
-                    HStack(spacing: 8) {
-                        Button {
-                            updates.downloadButtonTapped()
-                        } label: {
-                            Label("Download & Install", systemImage: "arrow.down.circle.fill")
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.small)
-                        .tint(palette.accent)
-                        .foregroundStyle(palette.onAccent)
-                        .disabled(!updates.canDownload)
-                    }
-                }
+                            .disabled(!updates.canDownload)
 
-                HStack(spacing: 8) {
-                    Button("Later") { updates.dismissBanner() }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                    Button("Skip Version") { updates.skipCurrentVersion() }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(palette.textSecondary)
-                        .help("Don't notify me about \(release.version)")
-                }
-            }
-        case .downloading:
+                            Button("Later") { updates.dismissBanner() }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+
+                            Button("Skip Version") { updates.skipCurrentVersion() }
+                                .buttonStyle(.plain)
+                                .font(.system(size: 11.5))
+                                .foregroundStyle(palette.textSecondary)
+                                .help("Don't notify me about \(release.version)")
+                        }
+                    }
+                case .downloading:
                     VStack(alignment: .leading, spacing: 5) {
                         ProgressView(value: max(0.01, updates.downloadProgress))
                             .progressViewStyle(.linear)

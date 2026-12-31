@@ -144,33 +144,3 @@ public enum UpdateChecker {
         return SemanticVersion.isNewer(release.version, than: currentVersion)
     }
 }
-
-
-public enum InstallationChannel: String, Sendable, Equatable {
-    case standalone
-    case homebrew
-}
-
-public enum InstallationChannelDetector {
-    public static let defaultCaskroomDirectories = [
-        "/opt/homebrew/Caskroom/dark-matter",
-        "/usr/local/Caskroom/dark-matter",
-    ]
-
-    public static func detect(
-        bundlePath: String,
-        resolvedBundlePath: String? = nil,
-        caskroomDirectories: [String]? = nil,
-        fileManager: FileManager = .default
-    ) -> InstallationChannel {
-        let resolved = resolvedBundlePath ?? URL(fileURLWithPath: bundlePath).resolvingSymlinksInPath().path
-        for path in [bundlePath, resolved] where path.lowercased().contains("/caskroom/") {
-            return .homebrew
-        }
-        let directories = caskroomDirectories ?? defaultCaskroomDirectories
-        if directories.contains(where: { fileManager.fileExists(atPath: $0) }) {
-            return .homebrew
-        }
-        return .standalone
-    }
-}

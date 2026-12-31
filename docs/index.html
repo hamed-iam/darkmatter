@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dark Matter — Mattermost, at native speed.">
-  <meta name="twitter:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. 11 themes. Homebrew & in-app updates.">
+  <meta name="twitter:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. 11 themes. In-app updates.">
   <meta name="twitter:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
 
   <script>
@@ -50,8 +50,7 @@
     "license": "https://opensource.org/licenses/MIT",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "sameAs": [
-      "https://github.com/hamed-iam/darkmatter",
-      "https://github.com/hamed-iam/homebrew-tap"
+      "https://github.com/hamed-iam/darkmatter"
     ]
   }
   </script>
@@ -156,12 +155,6 @@
               Detecting your platform…
             </span>
           </div>
-
-          <div class="brew-inline reveal">
-            <span class="brew-inline-label">or install with Homebrew</span>
-            <code id="brew-hero-command">brew install --cask hamed-iam/tap/dark-matter</code>
-            <button class="copy-mini" type="button" data-copy-target="brew-hero-command" aria-label="Copy Homebrew install command">Copy</button>
-          </div>
         </div>
 
         <div class="hero-visual reveal">
@@ -256,7 +249,7 @@
             <div class="bento-copy">
               <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 18h14"/></svg></span>
               <h3>Updates that stay out of your way</h3>
-              <p>Periodic checks, a compact update banner, in-app download with verification and retry, and a What's New changelog after restart. Homebrew installs update through <code>brew upgrade</code>.</p>
+              <p>Periodic checks, a compact update banner, in-app download with verification and retry, and a What's New changelog after restart.</p>
             </div>
             <div class="bento-media-frame bento-media-compact">
               <img src="screenshots/settings-profile.png" width="1200" height="987" loading="lazy" decoding="async" alt="Dark Matter settings window showing the Profile tab">
@@ -434,7 +427,7 @@
             <ul class="check-list">
               <li>macOS 14 Sonoma or later</li>
               <li>Works with any recent Mattermost server (tested with Mattermost 11.7)</li>
-              <li>Developer ID signed and Apple-notarized when release credentials are configured</li>
+              <li>Ad-hoc signed; if macOS blocks the first launch, right-click the app and choose Open</li>
             </ul>
             <div class="asset-links">
               <a id="download-sha" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/DarkMatter-0.6.0-macOS.sha256" target="_blank" rel="noopener noreferrer">SHA-256 checksums</a>
@@ -442,30 +435,7 @@
             </div>
           </article>
 
-          <article class="install-card reveal">
-            <div class="install-card-head">
-              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14v10H5z"/><path d="M8 5h8v3H8z"/><path d="M8 13h4"/></svg></span>
-              <span class="badge">Homebrew</span>
-            </div>
-            <h3>Install with Homebrew</h3>
-            <p>Tap once, then install or upgrade the cask like any other macOS app.</p>
-
-            <div class="code-block">
-              <div class="code-block-head"><span>Install</span><button class="copy-btn" type="button" data-copy-target="brew-install-cmd">Copy</button></div>
-              <pre><code id="brew-install-cmd">brew tap hamed-iam/tap
-brew install --cask dark-matter</code></pre>
-            </div>
-            <div class="code-block">
-              <div class="code-block-head"><span>Update</span><button class="copy-btn" type="button" data-copy-target="brew-upgrade-cmd">Copy</button></div>
-              <pre><code id="brew-upgrade-cmd">brew upgrade --cask dark-matter</code></pre>
-            </div>
-            <p class="install-note">Homebrew-managed copies are detected by the in-app updater: instead of overwriting the app, Dark Matter shows the upgrade command, and What's New opens after you relaunch.</p>
-            <div class="asset-links">
-              <a href="https://github.com/hamed-iam/homebrew-tap" target="_blank" rel="noopener noreferrer">hamed-iam/homebrew-tap ↗</a>
-            </div>
-          </article>
-
-          <article class="install-card reveal">
+<article class="install-card reveal">
             <div class="install-card-head">
               <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5z"/><path d="m8.5 10 2 2-2 2M12.5 14h3"/></svg></span>
               <span class="badge">CLI</span>
@@ -489,13 +459,8 @@ brew install --cask dark-matter</code></pre>
             <h3>Standalone app updates</h3>
             <p>The app checks GitHub Releases periodically and shows a compact banner when a new stable version exists. Download &amp; Install runs inside the app with progress, verification, and safe retry.</p>
           </div>
-          <div class="update-card">
+<div class="update-card">
             <span class="step-number">02</span>
-            <h3>Homebrew updates</h3>
-            <p>Run <code>brew upgrade --cask dark-matter</code>. Dark Matter detects Homebrew-managed installs, never tries to overwrite them, and shows the What's New changelog after the upgraded app relaunches.</p>
-          </div>
-          <div class="update-card">
-            <span class="step-number">03</span>
             <h3>What's New, when you're ready</h3>
             <p>After an update, a changelog sheet summarizes what changed. Dismiss it or revisit it anytime from <strong>Settings → About → What's New</strong>.</p>
           </div>
@@ -556,15 +521,11 @@ brew install --cask dark-matter</code></pre>
           </details>
           <details>
             <summary>How do updates work?</summary>
-            <p>Standalone downloads check GitHub Releases periodically and show a small update banner. You can download and install in-app with progress, verification, and retry. If you installed with Homebrew, Dark Matter detects that and shows the correct <code>brew upgrade --cask dark-matter</code> command instead of trying to replace the app itself.</p>
-          </details>
-          <details>
-            <summary>Why does Homebrew show an update command instead of Download &amp; Install?</summary>
-            <p>Homebrew owns the installation. Overwriting it from inside the app would fight your package manager, so Dark Matter displays a copyable upgrade command and stores the pending changelog. After you upgrade and relaunch, What's New appears automatically.</p>
+            <p>Dark Matter checks GitHub Releases periodically and shows a small update banner when a newer stable version is available. You can download and install the update in-app with progress, verification, and safe retry, then read the What's New changelog after restart.</p>
           </details>
           <details>
             <summary>macOS says Dark Matter can't be opened. What should I do?</summary>
-            <p>Official releases are built with Developer ID signing and Apple notarization when the release credentials are configured. Locally built or ad-hoc-signed copies may trigger Gatekeeper's first-launch warning: right-click the app in Applications, choose <strong>Open</strong>, and confirm. Homebrew installs handle the cask path automatically.</p>
+            <p>Release builds are currently ad-hoc signed rather than notarized by Apple. If macOS blocks the first launch, right-click Dark Matter in Applications, choose <strong>Open</strong>, and confirm.</p>
           </details>
           <details>
             <summary>Where are my session, cache, and preferences stored?</summary>
@@ -572,7 +533,7 @@ brew install --cask dark-matter</code></pre>
           </details>
           <details>
             <summary>How do I uninstall Dark Matter?</summary>
-            <p>Drag Dark Matter from Applications to the Trash, or run <code>brew uninstall --cask dark-matter</code> for a Homebrew install. Use <code>brew uninstall --zap --cask dark-matter</code> to also remove application support, caches, preferences, and saved state. Standalone users can remove those folders manually.</p>
+            <p>Drag Dark Matter from Applications to the Trash. To remove local data too, delete <code>~/Library/Application Support/DarkMatter</code> along with the app's caches, preferences, and saved application state.</p>
           </details>
           <details>
             <summary>Which keyboard shortcuts are available?</summary>
@@ -589,7 +550,7 @@ brew install --cask dark-matter</code></pre>
           <div class="cta-glow" aria-hidden="true"></div>
           <span class="eyebrow">Ready when you are</span>
           <h2>Stop tab-hopping.<br><span class="gradient-text">Start chatting natively.</span></h2>
-          <p>Download the latest macOS build or install with Homebrew. Your workspace will feel faster in about three seconds.</p>
+          <p>Download the latest macOS build and make your workspace feel faster in about three seconds.</p>
           <div class="hero-cta">
             <a class="btn btn-primary btn-large" id="footer-primary-download" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-download"><path d="M12 3v11.2M7.4 10.4 12 15l4.6-4.6M4.5 19.5h15"/></svg>
@@ -599,11 +560,6 @@ brew install --cask dark-matter</code></pre>
               <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-github"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.4 11.4 0 0 0 12 .6Z"/></svg>
               View source on GitHub
             </a>
-          </div>
-          <div class="cta-brew">
-            <span>Homebrew:</span>
-            <code id="brewcask-footer">brew install --cask hamed-iam/tap/dark-matter</code>
-            <button class="copy-mini" type="button" data-copy-target="brewcask-footer" aria-label="Copy Homebrew command">Copy</button>
           </div>
         </div>
       </div>
@@ -633,7 +589,6 @@ brew install --cask dark-matter</code></pre>
       <div class="footer-col">
         <h4>Get Dark Matter</h4>
         <a href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">Latest release</a>
-        <a href="https://github.com/hamed-iam/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew tap</a>
         <a href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">GitHub repository</a>
         <a href="https://github.com/hamed-iam/darkmatter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
       </div>

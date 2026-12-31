@@ -743,7 +743,7 @@
     let ctaText = 'Download DMG';
     let ctaHref = assets.dmg?.browser_download_url || '#install';
     let titleText = "You're on macOS";
-    let detailText = 'Download the native app for macOS 14 Sonoma or later, or install with Homebrew.';
+    let detailText = 'Download the native app for macOS 14 Sonoma or later.';
 
     if (platform === 'linux') {
       label = 'Linux';

@@ -1,7 +1,7 @@
 # Dark Matter
 
 **A fast, beautiful, native Mattermost desktop client.**<br>
-**[Website](https://hamed-iam.github.io/darkmatter/) · [Download](https://github.com/hamed-iam/darkmatter/releases/latest) · [Homebrew](https://github.com/hamed-iam/homebrew-tap)**<br>
+**[Website](https://hamed-iam.github.io/darkmatter/) · [Download](https://github.com/hamed-iam/darkmatter/releases/latest)**<br>
 Tiny footprint. Instant launch. Eleven themes. No Electron.
 
 [![CI](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml/badge.svg)](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml)
@@ -45,25 +45,10 @@ Grab the latest release from the **[Releases page](https://github.com/hamed-iam/
 | **Linux** | `dmctl` command-line client (`dmctl-<version>-linux-x86_64.tar.gz`) |
 | **Windows** | `dmctl` command-line client (`dmctl-<version>-windows-x86_64.zip`) |
 
-### Homebrew (macOS)
-
-```bash
-brew tap hamed-iam/tap
-brew install --cask dark-matter              # or: brew install --cask hamed-iam/tap/dark-matter
-brew upgrade --cask dark-matter              # update to the latest release
-brew uninstall --cask dark-matter            # uninstall
-brew uninstall --zap --cask dark-matter      # also remove preferences and caches
-```
-
-Homebrew-managed copies are detected by Dark Matter. When an update is available, the app shows the
-Homebrew upgrade command and a **Copy Command** button instead of overwriting the bundle; run
-`brew upgrade --cask dark-matter`, relaunch, and the What's New changelog opens automatically.
-Standalone DMG/ZIP installs continue to use the in-app updater.
-
-> **Note on macOS signing:** Release builds are signed with a Developer ID certificate and notarized
-> by Apple. The release workflow enforces signing and notarization and fails if the required
-> repository secrets are missing. Local and CI test builds are ad-hoc signed; if you run one of
-> those, right-click **Dark Matter** in Applications and choose **Open**.
+> **Note on macOS signing:** Release builds are currently ad-hoc signed rather than notarized by
+> Apple, so the first launch needs one extra step: right-click **Dark Matter** in Applications and
+> choose **Open**. (The release workflow is ready for Developer ID signing and notarization as soon
+> as the signing secrets are configured.)
 
 **Requirements:** macOS 14 Sonoma or later. Works with any reasonably recent Mattermost server
 (tested against Mattermost 11.7).
@@ -192,10 +177,6 @@ Dark Matter checks GitHub Releases periodically (roughly every six hours) and sh
 
 After an update installs and Dark Matter restarts, a **What’s New** sheet appears automatically with the release changelog. Dismiss it with Done, or revisit it any time from **Settings → About → What’s New**. You can also trigger **Check for Updates** manually from the app menu or the About tab. The same update controls and installation progress are available right in About.
 
-Homebrew-managed installs are detected automatically: the update banner and Settings → About show
-a Homebrew notice and a **Copy Command** button for `brew upgrade --cask dark-matter` instead of
-downloading over the package-managed app.
-
 ### Keyboard shortcuts
 
 | Shortcut | Action |
@@ -301,7 +282,7 @@ CLI already work. Native Windows and Linux GUIs will sit on top of the same engi
 
 ```bash
 swift build                     # core, dmctl and (on macOS) the app
-swift test                      # 56 unit tests, no network needed
+swift test                      # 53 unit tests, no network needed
 scripts/package-macos.sh        # build .app, .zip and .dmg into dist/macos
 scripts/package-cli.sh linux    # package dmctl for Linux
 ```
@@ -321,20 +302,15 @@ swift build --product dmctl
 
 Every push and pull request runs GitHub Actions:
 
-- **macOS** — build, 56 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
+- **macOS** — build, 53 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
 - **Linux** — unit tests, package and smoke-test `dmctl`
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Pushing a tag like `v0.7.0` runs the release workflow, which builds and publishes all artifacts to
-GitHub Releases and updates the Homebrew Cask in
-[`hamed-iam/homebrew-tap`](https://github.com/hamed-iam/homebrew-tap). Release builds are enforced to
-be Developer ID signed and Apple-notarized (app and DMG); the workflow fails if the required
-repository secrets are missing: `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`,
-`KEYCHAIN_PASSWORD`, `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
-Add `HOMEBREW_TAP_TOKEN` (a token with write access to `hamed-iam/homebrew-tap`) so the cask's
-version and SHA256 update automatically. Local `scripts/package-macos.sh` runs remain ad-hoc unless
-signing credentials are provided; set `REQUIRE_SIGNED_AND_NOTARIZED=1` to enforce them locally too.
+Pushing a tag like `v0.6.0` runs the release workflow, which builds and publishes all artifacts to
+GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
+`MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
+`MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
 
 <details>
 <summary><strong>How it's built (for the curious)</strong></summary>
@@ -343,7 +319,7 @@ signing credentials are provided; set `REQUIRE_SIGNED_AND_NOTARIZED=1` to enforc
 Sources/DarkMatterCore/   Shared engine — REST client, WebSocket client, state store, cache, notification policy
 Sources/DarkMatterApp/    macOS SwiftUI app — views, themes, native notifications
 Sources/dmctl/            Headless CLI + live end-to-end test harness
-Tests/                    56 unit tests with an in-memory Mattermost server
+Tests/                    53 unit tests with an in-memory Mattermost server
 ```
 
 - **One engine, many UIs.** `ChatStore` is the single source of truth for the app and CLI. It
