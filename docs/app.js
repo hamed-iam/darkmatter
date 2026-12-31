@@ -211,7 +211,7 @@
   }
 
   function setupReveal() {
-    const selectors = '.reveal, .section-head, .bento-card, .install-card, .update-card, .theme-stage, .theme-card, .faq-list details, .cta-card, .preview-shell';
+    const selectors = '.reveal, .section-head, .bento-card, .install-card, .update-card, .theme-stage, .theme-card, .faq-list details, .cta-card, .preview-shell, .provider-strip, .ai-card, .ai-shot-card, .privacy-note';
     const elements = $$(selectors);
     if (!('IntersectionObserver' in window) || reduceMotionQuery.matches) {
       elements.forEach((element) => element.classList.add('reveal', 'is-visible'));
@@ -352,10 +352,26 @@
     settings: {
       tab: 'tab-settings',
       title: 'Settings that feel native',
-      description: 'Eleven themes, appearance modes, notification keywords, messaging preferences, privacy controls and accessibility in one place.',
+      description: 'Eleven themes, appearance modes, notification keywords, messaging preferences, AI, integrations, privacy controls and accessibility in one place.',
       window: 'Settings — Profile',
       image: 'screenshots/settings-profile.png',
       alt: 'Dark Matter settings profile tab'
+    },
+    ai: {
+      tab: 'tab-ai',
+      title: 'AI that waits for you',
+      description: 'Connect OpenRouter, OpenAI, Claude, OpenCode, Ollama, or any compatible endpoint. Keys stay in the macOS Keychain, context sharing is opt-in, and nothing is sent until you invoke an action.',
+      window: 'Settings — AI',
+      image: 'screenshots/settings-ai-preview.png',
+      alt: 'Dark Matter AI settings showing the default provider, context sharing toggle, and OpenRouter provider card'
+    },
+    integrations: {
+      tab: 'tab-integrations',
+      title: 'Integrations on your terms',
+      description: 'Connect GitHub, GitLab, Jira, or a custom REST service with your own credentials — stored in Keychain, tested from your Mac, and separate from Mattermost server plugins and apps.',
+      window: 'Settings — Integrations',
+      image: 'screenshots/settings-integrations-preview.png',
+      alt: 'Dark Matter Integrations settings showing external connections and the GitHub client integration'
     },
     login: {
       tab: 'tab-login',

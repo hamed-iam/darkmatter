@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dark Matter — A fast, native Mattermost desktop client for macOS</title>
-  <meta name="description" content="Dark Matter is a fast, beautiful, native Mattermost desktop client for macOS. Instant launch, native notifications, threads, search, 11 themes, and no Electron.">
+  <meta name="description" content="Dark Matter is a fast, beautiful, native Mattermost desktop client for macOS. Instant launch, native notifications, threads, search, 11 themes, optional AI assistants and integrations, and no Electron.">
   <meta name="theme-color" content="#05060b">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://hamed-iam.github.io/darkmatter/">
@@ -12,12 +12,12 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dark Matter — Mattermost, at native speed.">
-  <meta property="og:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. Instant launch. 11 handcrafted themes.">
+  <meta property="og:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. Instant launch. 11 handcrafted themes, optional AI assistants and integrations.">
   <meta property="og:url" content="https://hamed-iam.github.io/darkmatter/">
   <meta property="og:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Dark Matter — Mattermost, at native speed.">
-  <meta name="twitter:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. 11 themes. In-app updates.">
+  <meta name="twitter:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. 11 themes, optional AI assistants and integrations, and in-app updates.">
   <meta name="twitter:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
 
   <script>
@@ -41,7 +41,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Dark Matter",
-    "description": "A fast, beautiful, native Mattermost desktop client for macOS.",
+    "description": "A fast, beautiful, native Mattermost desktop client for macOS with optional AI assistants and client integrations.",
     "url": "https://hamed-iam.github.io/darkmatter/",
     "downloadUrl": "https://github.com/hamed-iam/darkmatter/releases/latest",
     "softwareVersion": "0.6.1",
@@ -88,6 +88,7 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="Primary">
         <a href="#features">Features</a>
+        <a href="#ai">AI &amp; Integrations</a>
         <a href="#preview">Preview</a>
         <a href="#themes">Themes</a>
         <a href="#install">Install</a>
@@ -127,7 +128,7 @@
             Native macOS · Mattermost client
           </div>
           <h1 class="reveal">Mattermost,<br><span class="gradient-text">at native speed.</span></h1>
-          <p class="hero-lede reveal">Dark Matter connects straight to your existing Mattermost workspace with the polish of a real desktop app — instant launch, live threads, native notifications, and zero Electron.</p>
+          <p class="hero-lede reveal">Dark Matter connects straight to your existing Mattermost workspace with the polish of a real desktop app — instant launch, live threads, native notifications, zero Electron, and optional AI &amp; integrations on your own terms.</p>
 
           <div class="hero-cta reveal">
             <a class="btn btn-primary btn-large" id="hero-primary-download" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -149,6 +150,10 @@
             <span class="meta-item">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
               MIT open source
+            </span>
+            <span class="meta-item">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M5 19h14"/></svg>
+              Optional AI &amp; integrations
             </span>
             <span class="meta-item" id="system-pill">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
@@ -248,7 +253,7 @@
           <article class="bento-card reveal">
             <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg></span>
             <h3>A real settings app</h3>
-            <p>Profile, notifications, messaging, sidebar, privacy, accessibility, cache, diagnostics, and in-app updates — organized into nine clear tabs.</p>
+            <p>Profile, notifications, appearance, messaging, AI, integrations, sidebar, privacy, accessibility, advanced, and about — eleven clear tabs with search, test, and reset controls throughout.</p>
           </article>
 
           <article class="bento-card bento-media reveal">
@@ -261,6 +266,183 @@
               <img src="screenshots/settings-profile.png" width="1200" height="987" loading="lazy" decoding="async" alt="Dark Matter settings window showing the Profile tab">
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI & INTEGRATIONS -->
+    <section class="section section-alt" id="ai">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <span class="eyebrow">AI &amp; Integrations</span>
+            <h2>Helpful when you want it.<br><span class="gradient-text">Never in the way.</span></h2>
+            <p>Bring your own model provider and connect the services your team already uses. Every AI surface and integration is optional, configured locally, and off until you enable it.</p>
+          </div>
+          <div class="ai-badges" aria-label="Privacy highlights">
+            <span class="badge badge-live"><span class="pulse-dot"></span>Optional by design</span>
+            <span class="badge">Keychain credentials</span>
+          </div>
+        </div>
+
+        <div class="provider-strip reveal" aria-label="Supported providers and integrations">
+          <div class="provider-strip-group">
+            <span class="provider-strip-label">AI providers</span>
+            <span class="provider-chip">OpenRouter</span>
+            <span class="provider-chip">OpenAI</span>
+            <span class="provider-chip">Claude</span>
+            <span class="provider-chip">OpenCode</span>
+            <span class="provider-chip">Ollama</span>
+            <span class="provider-chip">Custom endpoint</span>
+          </div>
+          <div class="provider-strip-group">
+            <span class="provider-strip-label">Integrations</span>
+            <span class="provider-chip integration">GitHub</span>
+            <span class="provider-chip integration">GitLab</span>
+            <span class="provider-chip integration">Jira</span>
+            <span class="provider-chip integration">Custom REST</span>
+          </div>
+        </div>
+
+        <div class="ai-grid">
+          <article class="ai-card ai-card-wide reveal">
+            <div class="ai-card-head">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3Z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15Z"/><path d="M5 19h5"/></svg></span>
+              <div>
+                <span class="ai-card-kicker">Composer</span>
+                <h3>Writing help, right where you type</h3>
+                <p>With a provider connected, the sparkles button in the composer rewrites, tightens, translates, or changes the tone of your draft without leaving the message box.</p>
+              </div>
+            </div>
+            <div class="ai-pill-grid" aria-label="Composer writing actions">
+              <span class="ai-pill">Improve my message</span>
+              <span class="ai-pill">Fix grammar &amp; spelling</span>
+              <span class="ai-pill">Rewrite professionally</span>
+              <span class="ai-pill">Make it shorter</span>
+              <span class="ai-pill">Make it clearer</span>
+              <span class="ai-pill">Change tone</span>
+              <span class="ai-pill">Translate</span>
+              <span class="ai-pill">Custom instructions</span>
+            </div>
+            <div class="ai-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
+              <span>Every suggestion opens in an editable review first. Nothing is applied or sent until you confirm.</span>
+            </div>
+          </article>
+
+          <article class="ai-card reveal">
+            <div class="ai-card-head">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/></svg></span>
+              <div>
+                <span class="ai-card-kicker">Bots</span>
+                <h3>Your own AI teammates</h3>
+                <p>Add bots to the sidebar with their own name, avatar, personality, instructions, provider, and model. Each bot gets a dedicated conversation.</p>
+              </div>
+            </div>
+            <div class="bot-list" aria-hidden="true">
+              <div class="bot-row">
+                <span class="bot-avatar">A</span>
+                <div><strong>Atlas</strong><span>Research &amp; summaries</span></div>
+                <span class="bot-tag">Bot</span>
+              </div>
+              <div class="bot-row">
+                <span class="bot-avatar">S</span>
+                <div><strong>Sage</strong><span>Code review companion</span></div>
+                <span class="bot-tag">Bot</span>
+              </div>
+            </div>
+            <div class="ai-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0M4 12v4a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2ZM20 12v4a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2Z"/></svg>
+              <span>Bots appear when a compatible provider is ready, and can be enabled, edited, or removed at any time.</span>
+            </div>
+          </article>
+
+          <article class="ai-card reveal">
+            <div class="ai-card-head">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8.5 9.5h7M8.5 13h4"/></svg></span>
+              <div>
+                <span class="ai-card-kicker">Message actions</span>
+                <h3>Turn any message into next steps</h3>
+                <p>Right-click a message to summarize a single message or the whole conversation, extract action items, explain, rewrite, translate, or ask AI a question.</p>
+              </div>
+            </div>
+            <div class="ai-pill-grid" aria-label="Message AI actions">
+              <span class="ai-pill">Summarize message</span>
+              <span class="ai-pill">Summarize conversation</span>
+              <span class="ai-pill">Explain message</span>
+              <span class="ai-pill">Improve message</span>
+              <span class="ai-pill">Rewrite message</span>
+              <span class="ai-pill">Extract action items</span>
+              <span class="ai-pill">Translate message</span>
+              <span class="ai-pill">Ask AI assistant</span>
+            </div>
+            <div class="ai-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
+              <span>Results stay editable before you copy or close them, and any message can be shared with a configured bot in one click.</span>
+            </div>
+          </article>
+
+          <article class="ai-card ai-card-wide reveal">
+            <div class="ai-card-head">
+              <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V8ZM12 17v4"/></svg></span>
+              <div>
+                <span class="ai-card-kicker">Integrations</span>
+                <h3>Connect the tools you already use</h3>
+                <p>Add client integrations with your own credentials. Dark Matter talks to each service directly from your Mac — separate from the plugins and apps installed on your Mattermost server.</p>
+              </div>
+            </div>
+            <div class="integration-grid">
+              <div class="integration-tile">
+                <span class="integration-logo" aria-hidden="true">GH</span>
+                <div><strong>GitHub</strong><span>Repositories, issues &amp; pull requests with a personal access token.</span></div>
+              </div>
+              <div class="integration-tile">
+                <span class="integration-logo" aria-hidden="true">GL</span>
+                <div><strong>GitLab</strong><span>Projects and merge requests, including self-hosted instances.</span></div>
+              </div>
+              <div class="integration-tile">
+                <span class="integration-logo" aria-hidden="true">JR</span>
+                <div><strong>Jira</strong><span>Issues and projects with your email and API token.</span></div>
+              </div>
+              <div class="integration-tile">
+                <span class="integration-logo" aria-hidden="true">API</span>
+                <div><strong>Custom REST</strong><span>Any endpoint, with an optional bearer token and base URL.</span></div>
+              </div>
+            </div>
+            <div class="ai-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>Each integration has an enable toggle, base URL, Keychain-stored credential, connection test, docs link, and disconnect control.</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="ai-showcase-grid reveal">
+          <div class="ai-shot-card">
+            <button class="ai-shot" type="button" data-lightbox-src="screenshots/settings-ai-preview.png" data-lightbox-alt="Dark Matter AI settings showing the default provider, context sharing, and OpenRouter provider card">
+              <img src="screenshots/settings-ai-preview.png" width="1025" height="640" loading="lazy" decoding="async" alt="Dark Matter AI settings showing the AI overview and OpenRouter provider configuration">
+            </button>
+            <div class="ai-shot-caption">
+              <h3>AI settings</h3>
+              <p>Pick a default provider, control context sharing, and configure each provider's base URL, model, and Keychain credential — with connection tests and disconnect controls.</p>
+            </div>
+          </div>
+          <div class="ai-shot-card">
+            <button class="ai-shot" type="button" data-lightbox-src="screenshots/settings-integrations-preview.png" data-lightbox-alt="Dark Matter Integrations settings showing the external connections and GitHub client integration">
+              <img src="screenshots/settings-integrations-preview.png" width="1025" height="640" loading="lazy" decoding="async" alt="Dark Matter Integrations settings showing external connections and the GitHub integration card">
+            </button>
+            <div class="ai-shot-caption">
+              <h3>Integration settings</h3>
+              <p>Connect external services from this Mac, see capability chips at a glance, and keep client integrations clearly separate from server-managed plugins and apps.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="privacy-note reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+          <div>
+            <strong>Optional by design. Local by default.</strong>
+            <p>Dark Matter works fully without AI or integrations. Credentials live in the macOS Keychain — never in plain text or app preferences — and are never sent to Mattermost. Requests go directly from your Mac to the providers you enable, and only when you invoke them.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -280,6 +462,8 @@
             <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-threads" data-preview="threads" type="button">Threads</button>
             <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-switcher" data-preview="switcher" type="button">Quick Switcher</button>
             <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-settings" data-preview="settings" type="button">Settings</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-ai" data-preview="ai" type="button">AI</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-integrations" data-preview="integrations" type="button">Integrations</button>
             <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-login" data-preview="login" type="button">Login</button>
           </div>
 
@@ -534,8 +718,16 @@
             <p>Release builds are currently ad-hoc signed rather than notarized by Apple. If macOS blocks the first launch, right-click Dark Matter in Applications, choose <strong>Open</strong>, and confirm.</p>
           </details>
           <details>
+            <summary>Does Dark Matter require AI or integrations?</summary>
+            <p>No. Dark Matter works fully without AI or integrations. If you want them, connect your own provider in <strong>Settings → AI</strong> or add client connections in <strong>Settings → Integrations</strong>. Credentials are stored in the macOS Keychain, context is only shared when you invoke an AI action or bot, and nothing is applied or sent automatically.</p>
+          </details>
+          <details>
+            <summary>How do integrations differ from Mattermost plugins and apps?</summary>
+            <p>Client integrations — GitHub, GitLab, Jira, and custom REST — run from this Mac with credentials you provide, test, and disconnect yourself. They are separate from plugins and apps installed on your Mattermost server, which admins manage and which Dark Matter lists separately. Integration credentials stay in Keychain and are never sent to Mattermost; requests go directly from your Mac to the service you configure.</p>
+          </details>
+          <details>
             <summary>Where are my session, cache, and preferences stored?</summary>
-            <p>Your session token is saved with owner-only permissions in <code>~/Library/Application Support/DarkMatter/session.json</code>. Workspace cache lives under <code>~/Library/Application Support/DarkMatter/cache</code>. Clear cache and open the folder from <strong>Settings → Advanced</strong>; app preferences use macOS defaults. Nothing is sent anywhere except your Mattermost server and GitHub for update checks.</p>
+            <p>Your session token is saved with owner-only permissions in <code>~/Library/Application Support/DarkMatter/session.json</code>. Workspace cache lives under <code>~/Library/Application Support/DarkMatter/cache</code>. Clear cache and open the folder from <strong>Settings → Advanced</strong>; app preferences use macOS defaults. Unless you connect an AI provider or integration, nothing is sent anywhere except your Mattermost server and GitHub for update checks — AI and integration requests go directly from your Mac to the provider you configure.</p>
           </details>
           <details>
             <summary>How do I uninstall Dark Matter?</summary>
@@ -587,6 +779,7 @@
       <div class="footer-col">
         <h4>Product</h4>
         <a href="#features">Features</a>
+        <a href="#ai">AI &amp; Integrations</a>
         <a href="#themes">Themes</a>
         <a href="#install">Install</a>
         <a href="#releases">Releases</a>
