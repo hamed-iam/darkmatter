@@ -130,7 +130,7 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 | **Privacy & Security** | Manage typing indicators, review active Mattermost sessions and revoke them, and sign out of this device. |
 | **Advanced** | Inspect and clear the local cache, view connection diagnostics, and copy a diagnostic report. |
 | **Accessibility** | Adjust font size and density, enable high contrast, reduce or disable background motion, and toggle keyboard shortcut hints. |
-| **About** | See app and server details, copy diagnostics, check for updates, and read the license. |
+| **About** | See app and server details, copy diagnostics, check for updates, install updates in-app, revisit the What’s New changelog, and read the license. |
 
 **Client-side vs. server-side:** Profile changes, presence, sessions and profile photos are sent to your Mattermost server and may be restricted by server policy or SSO. Appearance, accessibility, messaging, sidebar, notification delivery and cache preferences are stored locally on this Mac and do not change your server settings. Keyword matching and notification choices happen on this device, so they work even when a server doesn't offer custom keyword rules.
 
@@ -161,7 +161,7 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 
 ![Quick switcher](docs/screenshots/quick-switcher.png)
 
-Press **⌘K** to jump anywhere in your workspace.
+Press **⌘K** to jump anywhere in your workspace. Search both **people** and **channels**: the People section appears as you type, including teammates you haven’t messaged yet, while channels keep their icons, favorites and unread indicators. Move through results with **↑/↓**, press **Enter** to open the selected item, and **Esc** to close. Selecting a person opens your existing conversation or starts a new direct message, switches to it, and immediately focuses the message composer so you can start typing without clicking. Existing channel navigation works exactly as before, and a helpful empty state appears when nothing matches.
 
 ### Native notifications
 
@@ -169,6 +169,12 @@ Press **⌘K** to jump anywhere in your workspace.
 - Notification modes: **Mentions & DMs**, **All messages**, or **Off**
 - Smart suppression: muted channels, the channel you're looking at, your own posts, and Do Not
   Disturb status never nag you
+
+### In-app updates
+
+Dark Matter checks GitHub Releases periodically (roughly every six hours) and shows a small, non-intrusive banner when a newer version is available. The banner includes the release version and a short summary, with **Download & Install**, **Later**, and **Skip Version** actions. Downloads report progress, then move through verification and installation status; if anything fails you can retry safely, and dev builds that aren’t packaged `.app` bundles get a clear manual-download message.
+
+After an update installs and Dark Matter restarts, a **What’s New** sheet appears automatically with the release changelog. Dismiss it with Done, or revisit it any time from **Settings → About → What’s New**. You can also trigger **Check for Updates** manually from the app menu or the About tab. The same update controls and installation progress are available right in About.
 
 ### Keyboard shortcuts
 
@@ -275,7 +281,7 @@ CLI already work. Native Windows and Linux GUIs will sit on top of the same engi
 
 ```bash
 swift build                     # core, dmctl and (on macOS) the app
-swift test                      # 50 unit tests, no network needed
+swift test                      # 53 unit tests, no network needed
 scripts/package-macos.sh        # build .app, .zip and .dmg into dist/macos
 scripts/package-cli.sh linux    # package dmctl for Linux
 ```
@@ -295,12 +301,12 @@ swift build --product dmctl
 
 Every push and pull request runs GitHub Actions:
 
-- **macOS** — build, 50 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
+- **macOS** — build, 53 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
 - **Linux** — unit tests, package and smoke-test `dmctl`
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Pushing a tag like `v0.5.0` runs the release workflow, which builds and publishes all artifacts to
+Pushing a tag like `v0.6.0` runs the release workflow, which builds and publishes all artifacts to
 GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
 `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
@@ -312,7 +318,7 @@ GitHub Releases. For signed and notarized macOS builds, add these repository sec
 Sources/DarkMatterCore/   Shared engine — REST client, WebSocket client, state store, cache, notification policy
 Sources/DarkMatterApp/    macOS SwiftUI app — views, themes, native notifications
 Sources/dmctl/            Headless CLI + live end-to-end test harness
-Tests/                    50 unit tests with an in-memory Mattermost server
+Tests/                    53 unit tests with an in-memory Mattermost server
 ```
 
 - **One engine, many UIs.** `ChatStore` is the single source of truth for the app and CLI. It

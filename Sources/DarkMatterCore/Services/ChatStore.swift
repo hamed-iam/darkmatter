@@ -25,6 +25,11 @@ public final class ChatStore {
     public private(set) var teams: [Team] = []
     public private(set) var selectedTeamID: String?
     public private(set) var channelsByTeam: [String: [Channel]] = [:]
+    public private(set) var teamUsers: [String: [User]] = [:]
+    /// One-shot focus handoff used by Quick Switcher to focus the composer after navigation.
+    public var composerFocusChannelID: String?
+    public var composerFocusTick: Int = 0
+
     public private(set) var membersByChannel: [String: ChannelMember] = [:]
     /// Top-level posts per channel, newest first. Thread replies are folded into the root's `replyCount`.
     public private(set) var postsByChannel: [String: [Post]] = [:]
@@ -352,6 +357,9 @@ public final class ChatStore {
         teams = []
         selectedTeamID = nil
         channelsByTeam = [:]
+        teamUsers = [:]
+        composerFocusChannelID = nil
+        composerFocusTick &+= 1
         membersByChannel = [:]
         postsByChannel = [:]
         hasMoreHistory = [:]
@@ -513,6 +521,10 @@ public final class ChatStore {
                 await ensureUsers(ids: dmUserIDs)
                 await refreshStatuses(for: dmUserIDs)
             }
+            let directory = (try? await api.getUsersInTeam(teamId: teamId)) ?? []
+            for user in directory { users[user.id] = user }
+            teamUsers[teamId] = directory
+            if !directory.isEmpty { await refreshStatuses(for: directory.map(\.id)) }
             scheduleCacheSave()
         } catch {
             if let mm = error as? MattermostError, mm.isAuthenticationFailure {
@@ -541,6 +553,38 @@ public final class ChatStore {
             return favorite
         }
         return candidates.first
+    }
+
+    /// Returns the direct-message channel for `userId`, creating it on the server if needed.
+    public func requestComposerFocus(channelId: String) {
+        composerFocusChannelID = channelId
+        composerFocusTick &+= 1
+    }
+
+    public func consumeComposerFocus(channelId: String) -> Bool {
+        guard composerFocusChannelID == channelId else { return false }
+        composerFocusChannelID = nil
+        return true
+    }
+
+    public func openDirectMessage(with userId: String) async throws -> Channel {
+        guard let api, let currentUserID, userId != currentUserID else { throw MattermostError.notAuthenticated }
+        if let existing = channelsByTeam.values.flatMap({ $0 }).first(where: {
+            $0.isDirect && $0.participantIDs.contains(currentUserID) && $0.participantIDs.contains(userId)
+        }) {
+            return existing
+        }
+        let channel = try await api.createDirectChannel(userIds: [currentUserID, userId])
+        let teamKey = channel.teamId.isEmpty ? (selectedTeamID ?? "") : channel.teamId
+        if channelsByTeam[teamKey]?.contains(where: { $0.id == channel.id }) != true {
+            channelsByTeam[teamKey, default: []].append(channel)
+        }
+        if membersByChannel[channel.id] == nil {
+            membersByChannel[channel.id] = ChannelMember(channelId: channel.id, userId: currentUserID)
+        }
+        if users[userId] == nil { await ensureUsers(ids: [userId]) }
+        scheduleCacheSave()
+        return channel
     }
 
     public func selectTeam(_ teamId: String) async {

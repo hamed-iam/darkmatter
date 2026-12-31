@@ -143,6 +143,9 @@ actor FakeServer {
         case ("POST", "users") where segments == ["users", "logout"]:
             return object(["status": "OK"])
 
+        case ("GET", "users") where segments == ["users"]:
+            return encode(users)
+
         case ("GET", "users") where segments == ["users", "me"]:
             return encode(users[0])
 
@@ -185,6 +188,14 @@ actor FakeServer {
                 statuses[userId] = PresenceStatus(rawValue: status) ?? .online
             }
             return encode(UserStatus(userId: userId, status: statuses[userId] ?? .online, manual: true))
+
+        case ("POST", "channels") where segments == ["channels", "direct"]:
+            let ids = (try? JSONDecoder().decode([String].self, from: body)) ?? []
+            var seen = Set<String>()
+            let uniqueIds = ids.filter { seen.insert($0).inserted }
+            let channel = Channel(id: "dm-" + uniqueIds.joined(separator: "-"), teamId: "", type: .direct, displayName: "", name: uniqueIds.joined(separator: "__"))
+            if !channels.contains(where: { $0.id == channel.id }) { channels.append(channel) }
+            return encode(channel, status: 201)
 
         case ("GET", "channels") where segments.count == 3 && segments[2] == "posts":
             return postList(for: segments[1], before: query["before"])

@@ -1181,6 +1181,7 @@ struct AccessibilitySettingsView: View {
 struct AboutSettingsView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var updates: UpdateManager
 
     @State private var showLicense = false
     @State private var copiedDiagnostics = false
@@ -1256,14 +1257,75 @@ struct AboutSettingsView: View {
                 subtitle: "Dark Matter is distributed through GitHub Releases."
             ) {
                 HStack(spacing: 8) {
-                    Button("Check for Updates") {
-                        NSWorkspace.shared.open(releasesURL)
+                    Button(updates.isBusy ? "Checking…" : "Check for Updates") {
+                        Task { await updates.checkForUpdates(manual: true) }
                     }
                     .controlSize(.small)
+                    .disabled(updates.isBusy)
+                    if updates.lastChangelog != nil {
+                        Button("What's New") {
+                            updates.showChangelog()
+                        }
+                        .controlSize(.small)
+                    }
                     SettingsBadge(text: "Current: v\(AppInfo.version)")
                     Spacer(minLength: 0)
                 }
-                SettingsNotice(text: "Updates are not installed automatically. Use Check for Updates to open the latest release page, download the new build, and replace the app in Applications.")
+                if let release = updates.availableRelease {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Text("Version \(release.version) is available")
+                                .dmFont(size: 12.5, weight: .medium)
+                                .foregroundStyle(palette.textPrimary)
+                            SettingsBadge(text: release.version)
+                        }
+                        Text(release.summary)
+                            .dmFont(size: 11.5)
+                            .foregroundStyle(palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            switch updates.phase {
+                            case .downloading:
+                                ProgressView(value: updates.downloadProgress)
+                                    .frame(maxWidth: 180)
+                                Text("\(Int(updates.downloadProgress * 100))%")
+                                    .dmFont(size: 11)
+                                    .foregroundStyle(palette.textSecondary)
+                            case .verifying, .installing:
+                                ProgressView().controlSize(.small)
+                                Text(updates.statusText)
+                                    .dmFont(size: 11.5)
+                                    .foregroundStyle(palette.textSecondary)
+                            case .failed(let message):
+                                Text(message)
+                                    .dmFont(size: 11.5)
+                                    .foregroundStyle(palette.mention)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Button("Retry") { updates.retry() }
+                                    .controlSize(.small)
+                            default:
+                                Button("Download & Install") { updates.downloadButtonTapped() }
+                                    .controlSize(.small)
+                                    .disabled(!updates.canDownload)
+                                Button("Skip") { updates.skipCurrentVersion() }
+                                    .controlSize(.mini)
+                            }
+                        }
+                    }
+                    .padding(.top, 2)
+                } else if case .checking = updates.phase {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Checking for updates…")
+                            .dmFont(size: 11.5)
+                            .foregroundStyle(palette.textSecondary)
+                    }
+                } else if case .failed(let message) = updates.phase {
+                    SettingsNotice(text: message)
+                } else if case .upToDate = updates.phase {
+                    SettingsNotice(text: "You're running the latest version of Dark Matter.")
+                }
+                SettingsNotice(text: "Dark Matter checks GitHub Releases periodically. Updates download and install in-app; after restart, the What's New changelog opens automatically.")
             }
 
             SettingsCard(

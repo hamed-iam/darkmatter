@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var updates: UpdateManager
 
     var body: some View {
         Group {
@@ -22,6 +23,15 @@ struct RootView: View {
         }
         .frame(minWidth: 860, minHeight: 560)
         .background(palette.windowBackground)
+        .overlay(alignment: .topTrailing) {
+            UpdateBannerView()
+                .padding(14)
+        }
+        .sheet(isPresented: $updates.showWhatsNew) {
+            UpdateChangelogView()
+                .environmentObject(updates)
+        }
+        .task { updates.start() }
     }
 
     private var loadingView: some View {

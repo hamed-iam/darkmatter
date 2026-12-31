@@ -8,21 +8,21 @@ import FoundationNetworking
 final class ChatStoreTests: XCTestCase {
     // MARK: - Fixture
 
-    private func makeUsers() -> [User] {
+    fileprivate func makeUsers() -> [User] {
         [
             User(id: "u1", username: "alice", firstName: "Alice", lastName: "Example"),
             User(id: "u2", username: "bob", firstName: "Bob", lastName: "Builder"),
         ]
     }
 
-    private func makeChannels() -> [Channel] {
+    fileprivate func makeChannels() -> [Channel] {
         [
             Channel(id: "c1", teamId: "t1", type: .open, displayName: "Engineering", name: "engineering"),
             Channel(id: "c2", teamId: "t1", type: .open, displayName: "Random", name: "random"),
         ]
     }
 
-    private func makeStore(
+    fileprivate func makeStore(
         server: FakeServer,
         cache: any ChatCache = InMemoryChatCache(),
         sessionStore: any SessionStore = InMemorySessionStore(),
@@ -598,6 +598,27 @@ final class ChatStoreTests: XCTestCase {
         let requests = await server.recordedRequests()
         XCTAssertTrue(requests.contains { $0.method == "POST" && $0.path == "users/logout" })
     }
+    func testOpenDirectMessageCreatesAndReusesDirectChannel() async throws {
+        let users = makeUsers() + [User(id: "u3", username: "carol", firstName: "Carol", lastName: "Customer")]
+        let existing = Channel(id: "dm-u1-u2", teamId: "t1", type: .direct, displayName: "", name: "u1__u2")
+        let server = FakeServer(
+            users: users,
+            teams: [Team(id: "t1", displayName: "Acme", name: "acme")],
+            channels: makeChannels() + [existing]
+        )
+        let store = makeStore(server: server)
+        let ok = await store.signIn(serverURL: "chat.example.test", loginId: "alice", password: "pw")
+        XCTAssertTrue(ok)
+        let reused = try await store.openDirectMessage(with: "u2")
+        XCTAssertEqual(reused.id, "dm-u1-u2")
+        let created = try await store.openDirectMessage(with: "u3")
+        XCTAssertEqual(created.id, "dm-u1-u3")
+        XCTAssertTrue(store.channels(for: "t1").contains { $0.id == "dm-u1-u3" })
+        let again = try await store.openDirectMessage(with: "u3")
+        XCTAssertEqual(again.id, "dm-u1-u3")
+        let requests = await server.recordedRequests()
+        XCTAssertTrue(requests.contains { $0.method == "POST" && $0.path == "channels/direct" })
+    }
 }
 
 // MARK: - Helpers
@@ -657,5 +678,3 @@ private struct GatedTransport: HTTPTransport {
         return try await inner.send(request)
     }
 }
-
-

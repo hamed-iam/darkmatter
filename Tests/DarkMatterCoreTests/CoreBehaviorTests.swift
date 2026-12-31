@@ -351,3 +351,26 @@ final class NotificationKeywordPolicyTests: XCTestCase {
         XCTAssertEqual(policy.decision(for: makeEvent(message: "deploy time"), channel: channel), .suppress(.doNotDisturb))
     }
 }
+
+
+final class UpdateCheckTests: XCTestCase {
+    func testSemanticVersionComparison() {
+        XCTAssertTrue(SemanticVersion.isNewer("v0.6.0", than: "0.5.0"))
+        XCTAssertTrue(SemanticVersion.isNewer("1.0.0", than: "0.9.9"))
+        XCTAssertFalse(SemanticVersion.isNewer("0.5.0", than: "0.5.0"))
+        XCTAssertFalse(SemanticVersion.isNewer("0.4.9", than: "0.5.0"))
+    }
+
+    func testReleaseParsingAndAssetSelection() throws {
+        let json = """
+        {"tag_name":"v0.6.0","name":"Dark Matter v0.6.0","body":"## Highlights\\nA better update flow.\\n\\nMore details.","html_url":"https://github.com/hamed-iam/darkmatter/releases/tag/v0.6.0","published_at":"2026-12-31T00:00:00Z","assets":[{"name":"DarkMatter-0.6.0-macOS.dmg","browser_download_url":"https://example.com/a.dmg","size":10},{"name":"DarkMatter-0.6.0-macOS.zip","browser_download_url":"https://example.com/a.zip","size":20},{"name":"DarkMatter-0.6.0-macOS.sha256","browser_download_url":"https://example.com/a.sha256","size":1}]}
+        """
+        let release = try UpdateChecker.release(from: Data(json.utf8))
+        XCTAssertEqual(release.version, "0.6.0")
+        XCTAssertEqual(release.macZipAsset?.name, "DarkMatter-0.6.0-macOS.zip")
+        XCTAssertEqual(release.checksumAsset?.name, "DarkMatter-0.6.0-macOS.sha256")
+        XCTAssertTrue(release.summary.contains("A better update flow."))
+        XCTAssertTrue(UpdateChecker.isUpdate(release, newerThan: "0.5.0"))
+        XCTAssertFalse(UpdateChecker.isUpdate(release, newerThan: "0.6.0"))
+    }
+}

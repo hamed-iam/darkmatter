@@ -342,6 +342,24 @@ public actor MattermostClient {
 
     // MARK: - Core request machinery
 
+    // MARK: - Team directory & direct channels
+
+    public func getUsersInTeam(teamId: String, page: Int = 0, perPage: Int = 200) async throws -> [User] {
+        try await get("users", query: [
+            URLQueryItem(name: "in_team", value: teamId),
+            URLQueryItem(name: "page", value: String(page)),
+            URLQueryItem(name: "per_page", value: String(perPage)),
+        ])
+    }
+
+    public func createDirectChannel(userIds: [String]) async throws -> Channel {
+        let body = try JSONSerialization.data(withJSONObject: userIds, options: [])
+        let response = try await sendRaw(method: "POST", path: "channels/direct", body: body)
+        try validate(response)
+        return try decode(Channel.self, from: response.body)
+    }
+
+
     private func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
         let response = try await sendRaw(method: "GET", path: path, query: query, body: nil)
         try validate(response)
@@ -433,7 +451,7 @@ public actor MattermostClient {
 }
 
 public enum AppInfo {
-    public static let version = "0.5.0"
+    public static let version = "0.6.0"
     public static let build = "1"
 
     public static var platformName: String {

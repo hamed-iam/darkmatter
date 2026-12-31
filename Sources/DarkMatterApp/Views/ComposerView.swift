@@ -60,6 +60,19 @@ struct ComposerView: View {
         .padding(.vertical, 10)
         .onAppear {
             text = store.draft(for: draftKey)
+            if store.consumeComposerFocus(channelId: channelId) {
+                focused = true
+            }
+        }
+        .onChange(of: store.composerFocusTick) { _, _ in
+            if store.consumeComposerFocus(channelId: channelId) {
+                focused = true
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .dmFocusComposer)) { note in
+            if let target = note.object as? String, target == channelId {
+                focused = true
+            }
         }
         .onChange(of: text) { _, newValue in
             store.setDraft(newValue, for: draftKey)

@@ -4,6 +4,7 @@ import SwiftUI
 
 extension Notification.Name {
     static let dmShowQuickSwitcher = Notification.Name("com.darkmatter.showQuickSwitcher")
+    static let dmFocusComposer = Notification.Name("com.darkmatter.focusComposer")
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -27,6 +28,7 @@ struct DarkMatterApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: ChatStore
+    @StateObject private var updates = UpdateManager()
 
     init() {
         AppearanceStorage.migrateIfNeeded()
@@ -43,6 +45,7 @@ struct DarkMatterApp: App {
             ThemeScope {
                 RootView()
                     .environment(store)
+                    .environmentObject(updates)
                     .task {
                         await store.start()
                     }
@@ -75,6 +78,9 @@ struct DarkMatterApp: App {
                     Task { await store.refreshAll(initial: false) }
                 }
                 .keyboardShortcut("r", modifiers: .command)
+                Button("Check for Updates…") {
+                    Task { await updates.checkForUpdates(manual: true) }
+                }
             }
         }
 
@@ -82,6 +88,7 @@ struct DarkMatterApp: App {
             ThemeScope {
                 SettingsView()
                     .environment(store)
+                    .environmentObject(updates)
             }
         }
     }
