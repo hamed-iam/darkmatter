@@ -10,6 +10,7 @@ struct SidebarView: View {
 
     @State private var searchHovering = false
     @State private var showProfileMenu = false
+    @State private var showTeamMenu = false
 
     private var teamID: String { store.selectedTeamID ?? "" }
 
@@ -70,21 +71,8 @@ struct SidebarView: View {
 
     private var teamHeader: some View {
         HStack(spacing: 8) {
-            Menu {
-                ForEach(store.teams) { team in
-                    Button {
-                        Task { await store.selectTeam(team.id) }
-                    } label: {
-                        if team.id == store.selectedTeamID {
-                            Label(team.displayName.isEmpty ? team.name : team.displayName, systemImage: "checkmark")
-                        } else {
-                            Text(team.displayName.isEmpty ? team.name : team.displayName)
-                        }
-                    }
-                }
-                if store.teams.isEmpty {
-                    Text("No teams")
-                }
+            Button {
+                showTeamMenu.toggle()
             } label: {
                 HStack(spacing: 8) {
                     Text(teamInitials)
@@ -93,20 +81,29 @@ struct SidebarView: View {
                         .frame(width: 28, height: 28)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(LinearGradient(colors: [palette.accent, palette.accent.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .fill(palette.accent)
                         )
                         .shadow(color: palette.accent.opacity(0.32), radius: 4, x: 0, y: 2)
                     Text(selectedTeamName)
                         .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(palette.textSecondary)
                 }
+                .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
+            .buttonStyle(.plain)
             .fixedSize()
+            .help("Switch team")
+            .accessibilityLabel("Switch team, \(selectedTeamName)")
+            .popover(isPresented: $showTeamMenu, arrowEdge: .bottom) {
+                teamMenu
+                    .padding(10)
+                    .frame(width: 220)
+                    .background(palette.panelBackground)
+            }
             Spacer()
             Button(action: onQuickSwitcher) {
                 Image(systemName: "magnifyingglass")
@@ -122,6 +119,55 @@ struct SidebarView: View {
         .padding(.horizontal, 12)
         .padding(.top, 12)
         .padding(.bottom, 10)
+    }
+
+    private var teamMenu: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("TEAMS")
+                .font(.system(size: 10, weight: .bold))
+                .tracking(0.6)
+                .foregroundStyle(palette.textTertiary)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 4)
+
+            if store.teams.isEmpty {
+                Text("No teams")
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(palette.textSecondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+            } else {
+                ForEach(store.teams) { team in
+                    let selected = team.id == store.selectedTeamID
+                    let name = team.displayName.isEmpty ? team.name : team.displayName
+                    Button {
+                        showTeamMenu = false
+                        Task { await store.selectTeam(team.id) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(name)
+                                .font(.system(size: 12.5, weight: .medium))
+                                .foregroundStyle(palette.textPrimary)
+                                .lineLimit(1)
+                            Spacer()
+                            if selected {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(palette.accent)
+                            }
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .background(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(selected ? palette.accentSoft : Color.clear)
+                        )
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
     }
 
     private var selectedTeamName: String {
