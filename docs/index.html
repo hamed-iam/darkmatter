@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dark Matter — A fast, native Mattermost desktop client for macOS</title>
+  <meta name="description" content="Dark Matter is a fast, beautiful, native Mattermost desktop client for macOS. Instant launch, native notifications, threads, search, 11 themes, and no Electron.">
+  <meta name="theme-color" content="#05060b">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://hamed-iam.github.io/darkmatter/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dark Matter — Mattermost, at native speed.">
+  <meta property="og:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. Instant launch. 11 handcrafted themes.">
+  <meta property="og:url" content="https://hamed-iam.github.io/darkmatter/">
+  <meta property="og:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dark Matter — Mattermost, at native speed.">
+  <meta name="twitter:description" content="A fast, beautiful, native Mattermost desktop client for macOS. No Electron. 11 themes. Homebrew & in-app updates.">
+  <meta name="twitter:image" content="https://hamed-iam.github.io/darkmatter/screenshots/main-matrix.png">
+
+  <script>
+      document.documentElement.classList.add('js');
+    // Set the color theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('dm-site-theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = stored === 'light' || stored === 'dark' ? stored : (prefersLight ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Dark Matter",
+    "description": "A fast, beautiful, native Mattermost desktop client for macOS.",
+    "url": "https://hamed-iam.github.io/darkmatter/",
+    "downloadUrl": "https://github.com/hamed-iam/darkmatter/releases/latest",
+    "softwareVersion": "0.6.0",
+    "operatingSystem": "macOS 14 Sonoma or later",
+    "applicationCategory": "DeveloperApplication",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "sameAs": [
+      "https://github.com/hamed-iam/darkmatter",
+      "https://github.com/hamed-iam/homebrew-tap"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="Dark Matter home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#8b8dff"/>
+                <stop offset="0.55" stop-color="#3fd0ff"/>
+                <stop offset="1" stop-color="#56ff9a"/>
+              </linearGradient>
+            </defs>
+            <circle cx="18" cy="18" r="16.5" fill="none" stroke="url(#brand-grad)" stroke-width="1.4" opacity="0.55"/>
+            <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="url(#brand-grad)" stroke-width="1.5" transform="rotate(-28 18 18)"/>
+            <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="url(#brand-grad)" stroke-width="1.1" transform="rotate(38 18 18)" opacity="0.7"/>
+            <circle cx="18" cy="18" r="5.6" fill="url(#brand-grad)"/>
+            <circle cx="18" cy="18" r="2.3" fill="#05060b"/>
+          </svg>
+        </span>
+        <span class="brand-name">Dark Matter</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#preview">Preview</a>
+        <a href="#themes">Themes</a>
+        <a href="#install">Install</a>
+        <a href="#releases">Releases</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light or dark theme" title="Switch theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.3A8.3 8.3 0 0 1 9.7 3.8 8.5 8.5 0 1 0 20.2 14.3Z"/></svg>
+        </button>
+        <a class="btn btn-ghost btn-small nav-github" href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-github"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.4 11.4 0 0 0 12 .6Z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn-primary btn-small nav-cta" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="orb orb-three"></div>
+        <canvas id="starfield"></canvas>
+      </div>
+
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="eyebrow reveal">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Native macOS · Mattermost client
+          </div>
+          <h1 class="reveal">Mattermost,<br><span class="gradient-text">at native speed.</span></h1>
+          <p class="hero-lede reveal">Dark Matter connects straight to your existing Mattermost workspace with the polish of a real desktop app — instant launch, live threads, native notifications, and zero Electron.</p>
+
+          <div class="hero-cta reveal">
+            <a class="btn btn-primary btn-large" id="hero-primary-download" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-download"><path d="M12 3v11.2M7.4 10.4 12 15l4.6-4.6M4.5 19.5h15"/></svg>
+              <span id="hero-download-label">Download for macOS</span>
+              <span class="version-chip" id="hero-version">v0.6.0</span>
+            </a>
+            <a class="btn btn-secondary btn-large" href="#preview">
+              See it in action
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+
+          <div class="hero-meta reveal">
+            <span class="meta-item">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>
+              macOS 14 Sonoma+
+            </span>
+            <span class="meta-item">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+              MIT open source
+            </span>
+            <span class="meta-item" id="system-pill">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              Detecting your platform…
+            </span>
+          </div>
+
+          <div class="brew-inline reveal">
+            <span class="brew-inline-label">or install with Homebrew</span>
+            <code id="brew-hero-command">brew install --cask hamed-iam/tap/dark-matter</code>
+            <button class="copy-mini" type="button" data-copy-target="brew-hero-command" aria-label="Copy Homebrew install command">Copy</button>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal">
+          <div class="app-window" id="hero-window">
+            <div class="window-bar">
+              <span class="traffic"><i></i><i></i><i></i></span>
+              <span class="window-title">Dark Matter — Matrix</span>
+              <span class="window-pill">Native SwiftUI</span>
+            </div>
+            <button class="window-shot" type="button" data-lightbox-src="screenshots/main-matrix.png" data-lightbox-alt="Dark Matter Matrix theme open to the Engineering channel">
+              <img src="screenshots/main-matrix.png" width="1400" height="925" alt="Dark Matter in the Matrix dark theme, showing channels, messages, and the composer" fetchpriority="high" decoding="async">
+            </button>
+          </div>
+          <div class="float-card float-a" aria-hidden="true">
+            <span class="float-kicker">Launch time</span>
+            <strong>~0.3s</strong>
+            <span>cold to chat</span>
+          </div>
+          <div class="float-card float-b" aria-hidden="true">
+            <span class="float-kicker">Built with</span>
+            <strong>SwiftUI</strong>
+            <span>+ AppKit · No Electron</span>
+          </div>
+          <div class="float-card float-c" aria-hidden="true">
+            <span class="float-avatar">AM</span>
+            <div><strong>Alex Morgan</strong><span>Online · Engineering</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="stats-bar reveal" aria-label="Performance highlights">
+          <div class="stat"><strong>~0.3s</strong><span>Instant launch</span></div>
+          <div class="stat"><strong>~90–115 MB</strong><span>Memory with a busy workspace</span></div>
+          <div class="stat"><strong>11</strong><span>Handcrafted themes</span></div>
+          <div class="stat"><strong>0</strong><span>Electron / browser runtime</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Why Dark Matter</span>
+          <h2>Built like a desktop app.<br><span class="gradient-text">Not a tab in disguise.</span></h2>
+          <p>Everything you need to stay on top of Mattermost, shaped into a small native app that feels instantly at home on your Mac.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide bento-media reveal">
+            <div class="bento-copy">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12.5h5"/></svg></span>
+              <h3>Conversations that keep up</h3>
+              <p>Live messages, edits, reactions, typing indicators, and presence over WebSocket — with optimistic sending, automatic reconnects, and offline cache.</p>
+            </div>
+            <div class="bento-media-frame">
+              <img src="screenshots/thread-view.png" width="1400" height="925" loading="lazy" decoding="async" alt="Threads open beside a channel in Dark Matter">
+            </div>
+          </article>
+
+          <article class="bento-card bento-media reveal">
+            <div class="bento-copy">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/><path d="M8 11h6"/></svg></span>
+              <h3>People-first Quick Switcher</h3>
+              <p>Hit <kbd>⌘K</kbd>, find a teammate or channel, press Enter, and start typing. Existing DMs open; new ones are created on the spot.</p>
+            </div>
+            <div class="bento-media-frame">
+              <img src="screenshots/quick-switcher.png" width="1000" height="661" loading="lazy" decoding="async" alt="Quick Switcher showing people and channels">
+            </div>
+          </article>
+
+          <article class="bento-card reveal">
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.5l-1.5 2.5h15L18 13.5V9a6 6 0 0 0-6-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span>
+            <h3>Native notifications</h3>
+            <p>macOS banners with sounds, message previews, keyword alerts, and smart suppression for the channel you're already reading. Do Not Disturb is respected.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c3-2 5 2 8 0s5-2 8 0M4 12c3-2 5 2 8 0s5-2 8 0M4 17c3-2 5 2 8 0s5-2 8 0"/></svg></span>
+            <h3>11 themes, light &amp; dark</h3>
+            <p>From iMessage bubbles and Sakura petals to Matrix digital rain and Gotham noir — every theme ships with polished Light, Dark, and System appearances.</p>
+          </article>
+
+          <article class="bento-card reveal">
+            <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg></span>
+            <h3>A real settings app</h3>
+            <p>Profile, notifications, messaging, sidebar, privacy, accessibility, cache, diagnostics, and in-app updates — organized into nine clear tabs.</p>
+          </article>
+
+          <article class="bento-card bento-media reveal">
+            <div class="bento-copy">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 18h14"/></svg></span>
+              <h3>Updates that stay out of your way</h3>
+              <p>Periodic checks, a compact update banner, in-app download with verification and retry, and a What's New changelog after restart. Homebrew installs update through <code>brew upgrade</code>.</p>
+            </div>
+            <div class="bento-media-frame bento-media-compact">
+              <img src="screenshots/settings-profile.png" width="1200" height="987" loading="lazy" decoding="async" alt="Dark Matter settings window showing the Profile tab">
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE PREVIEW -->
+    <section class="section section-alt" id="preview">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Take a look</span>
+          <h2>Every screen, <span class="gradient-text">thought through.</span></h2>
+          <p>Switch between the places you'll spend your day. Click the preview to open it full size.</p>
+        </div>
+
+        <div class="preview-shell reveal">
+          <div class="preview-tabs" role="tablist" aria-label="Application previews">
+            <button class="preview-tab is-active" role="tab" aria-selected="true" aria-controls="preview-panel" id="tab-chat" data-preview="chat" type="button">Chat</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-threads" data-preview="threads" type="button">Threads</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-switcher" data-preview="switcher" type="button">Quick Switcher</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-settings" data-preview="settings" type="button">Settings</button>
+            <button class="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-login" data-preview="login" type="button">Login</button>
+          </div>
+
+          <div class="preview-panel" id="preview-panel" role="tabpanel" aria-labelledby="tab-chat">
+            <div class="preview-frame">
+              <div class="window-bar">
+                <span class="traffic"><i></i><i></i><i></i></span>
+                <span class="window-title" id="preview-window-title">Dark Matter — Matrix</span>
+                <span class="window-pill">Interactive preview</span>
+              </div>
+              <button class="window-shot preview-shot" type="button" id="preview-lightbox-trigger" data-lightbox-src="screenshots/main-matrix.png" data-lightbox-alt="Dark Matter Matrix theme">
+                <img id="preview-image" src="screenshots/main-matrix.png" width="1400" height="925" loading="lazy" decoding="async" alt="Dark Matter Matrix theme">
+              </button>
+            </div>
+            <div class="preview-caption">
+              <div>
+                <h3 id="preview-title">Chat, at home</h3>
+                <p id="preview-description">Channels, DMs, reactions, drafts, and the composer — in a focused native window with your chosen theme.</p>
+              </div>
+              <span class="preview-hint">Click image to zoom · ← → tabs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THEMES -->
+    <section class="section" id="themes">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <span class="eyebrow">Make it yours</span>
+            <h2>Eleven themes. <span class="gradient-text">One native app.</span></h2>
+            <p>Collectible identities with carefully tuned light and dark variants, accents, typography, and optional animated backdrops.</p>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Theme preview appearance">
+            <button type="button" class="mode-btn is-active" data-theme-mode="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="mode-btn" data-theme-mode="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+
+        <div class="theme-showcase reveal">
+          <div class="theme-stage">
+            <div class="theme-stage-head">
+              <div>
+                <span class="theme-group-label" id="theme-stage-group">Signature theme</span>
+                <h3 id="theme-stage-name">Matrix</h3>
+                <p id="theme-stage-blurb">Black background, phosphor green typography, and falling digital rain.</p>
+              </div>
+              <div class="theme-swatches" id="theme-swatches" aria-hidden="true">
+                <span style="--swatch:#00ff41"></span><span style="--swatch:#0a6fd8"></span><span style="--swatch:#0b0f10"></span>
+              </div>
+            </div>
+            <button class="theme-stage-shot" type="button" id="theme-stage-trigger" data-lightbox-src="screenshots/themes/matrix-dark.jpg" data-lightbox-alt="Matrix theme preview">
+              <img id="theme-stage-image" src="screenshots/themes/matrix-dark.jpg" width="1400" height="925" loading="eager" decoding="async" alt="Matrix theme preview">
+            </button>
+          </div>
+
+          <div class="theme-grid" id="theme-grid" aria-label="Choose a theme">
+            <button class="theme-card is-active" type="button" data-theme-slug="matrix" data-theme-name="Matrix" data-theme-group="Signature theme" data-theme-blurb="Black background, phosphor green typography, and falling digital rain." data-theme-accent="#00ff41" aria-pressed="true">
+              <img src="screenshots/themes/matrix-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Matrix</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="imessage" data-theme-name="iMessage" data-theme-group="Signature theme" data-theme-blurb="Clean bubbles, restrained motion, and Apple blue." data-theme-accent="#0a6fd8" aria-pressed="false">
+              <img src="screenshots/themes/imessage-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>iMessage</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="one-piece" data-theme-group="Signature theme" data-theme-name="One Piece" data-theme-blurb="Warm parchment, gold highlights, and open-sea waves." data-theme-accent="#f2b84b" aria-pressed="false">
+              <img src="screenshots/themes/one-piece-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>One Piece</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="demon-slayer" data-theme-group="Signature theme" data-theme-name="Demon Slayer" data-theme-blurb="Washi-paper calm with flame accents and rising embers." data-theme-accent="#ff6b4a" aria-pressed="false">
+              <img src="screenshots/themes/demon-slayer-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Demon Slayer</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="solo-leveling" data-theme-group="Signature theme" data-theme-name="Solo Leveling" data-theme-blurb="Abyss blue, monarch glow, and a rotating shadow portal." data-theme-accent="#4d8dff" aria-pressed="false">
+              <img src="screenshots/themes/solo-leveling-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Solo Leveling</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="sakura" data-theme-group="Signature theme" data-theme-name="Sakura" data-theme-blurb="Soft pink bubbles, drifting petals, and a gentle glow." data-theme-accent="#ff9cc9" aria-pressed="false">
+              <img src="screenshots/themes/sakura-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Sakura</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="gotham" data-theme-group="Signature theme" data-theme-name="Gotham" data-theme-blurb="Bat-signal noir, rain, fog, and a Gotham skyline." data-theme-accent="#f2c230" aria-pressed="false">
+              <img src="screenshots/themes/gotham-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Gotham</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="midnight" data-theme-group="Classic theme" data-theme-name="Midnight" data-theme-blurb="Deep indigo calm with soft stars." data-theme-accent="#7b86ff" aria-pressed="false">
+              <img src="screenshots/themes/midnight-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Midnight</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="graphite" data-theme-group="Classic theme" data-theme-name="Graphite" data-theme-blurb="Neutral charcoal for a distraction-free workspace." data-theme-accent="#5b93ff" aria-pressed="false">
+              <img src="screenshots/themes/graphite-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Graphite</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="amoled" data-theme-group="Classic theme" data-theme-name="AMOLED" data-theme-blurb="True black for OLED displays, with a crisp sky accent." data-theme-accent="#4cc2ff" aria-pressed="false">
+              <img src="screenshots/themes/amoled-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>AMOLED</span>
+            </button>
+            <button class="theme-card" type="button" data-theme-slug="daylight" data-theme-group="Classic theme" data-theme-name="Daylight" data-theme-blurb="Crisp sky light with gentle ocean waves." data-theme-accent="#1f6fd8" aria-pressed="false">
+              <img src="screenshots/themes/daylight-dark.jpg" width="360" height="238" loading="lazy" decoding="async" alt="">
+              <span>Daylight</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="theme-note reveal">
+          <span class="note-chip">Light · Dark · System</span>
+          <p>Every theme supports all three appearance modes, optional animated backgrounds, and six accent overrides — and respects Reduce Motion. Toggle <strong>Dark / Light</strong> above to preview either variant.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="section section-alt" id="install">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Download &amp; install</span>
+          <h2>From download to chat <span class="gradient-text">in seconds.</span></h2>
+          <p>Latest stable release: <strong data-release-version>v0.6.0</strong> <span class="muted-inline" data-release-date></span>. Choose the install path that fits your Mac.</p>
+        </div>
+
+        <div class="system-callout reveal" id="system-callout">
+          <div class="system-callout-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </div>
+          <div class="system-callout-copy">
+            <strong id="system-callout-title">Detecting your platform…</strong>
+            <span id="system-callout-detail">We'll highlight the right download for your device.</span>
+          </div>
+          <a class="btn btn-primary btn-small" id="system-callout-cta" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">Download latest</a>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card install-card-primary reveal">
+            <div class="install-card-head">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2M7.4 10.4 12 15l4.6-4.6M4.5 19.5h15"/></svg></span>
+              <span class="badge badge-live"><span class="pulse-dot"></span><span data-release-version>v0.6.0</span> · Latest stable</span>
+            </div>
+            <h3>Direct download for macOS</h3>
+            <p>Grab the native app. Open the DMG, drag <strong>Dark Matter</strong> to Applications, and sign in with your Mattermost server URL.</p>
+            <div class="install-actions">
+              <a class="btn btn-primary" id="download-dmg" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/DarkMatter-0.6.0-macOS.dmg" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-download"><path d="M12 3v11.2M7.4 10.4 12 15l4.6-4.6M4.5 19.5h15"/></svg>
+                Download DMG <span class="btn-meta" data-asset-size="dmg">3.4 MB</span>
+              </a>
+              <a class="btn btn-secondary" id="download-zip" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/DarkMatter-0.6.0-macOS.zip" target="_blank" rel="noopener noreferrer">
+                ZIP <span class="btn-meta" data-asset-size="zip">3.0 MB</span>
+              </a>
+            </div>
+            <ul class="check-list">
+              <li>macOS 14 Sonoma or later</li>
+              <li>Works with any recent Mattermost server (tested with Mattermost 11.7)</li>
+              <li>Developer ID signed and Apple-notarized when release credentials are configured</li>
+            </ul>
+            <div class="asset-links">
+              <a id="download-sha" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/DarkMatter-0.6.0-macOS.sha256" target="_blank" rel="noopener noreferrer">SHA-256 checksums</a>
+              <a href="https://github.com/hamed-iam/darkmatter/releases" target="_blank" rel="noopener noreferrer">All releases ↗</a>
+            </div>
+          </article>
+
+          <article class="install-card reveal">
+            <div class="install-card-head">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14v10H5z"/><path d="M8 5h8v3H8z"/><path d="M8 13h4"/></svg></span>
+              <span class="badge">Homebrew</span>
+            </div>
+            <h3>Install with Homebrew</h3>
+            <p>Tap once, then install or upgrade the cask like any other macOS app.</p>
+
+            <div class="code-block">
+              <div class="code-block-head"><span>Install</span><button class="copy-btn" type="button" data-copy-target="brew-install-cmd">Copy</button></div>
+              <pre><code id="brew-install-cmd">brew tap hamed-iam/tap
+brew install --cask dark-matter</code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-block-head"><span>Update</span><button class="copy-btn" type="button" data-copy-target="brew-upgrade-cmd">Copy</button></div>
+              <pre><code id="brew-upgrade-cmd">brew upgrade --cask dark-matter</code></pre>
+            </div>
+            <p class="install-note">Homebrew-managed copies are detected by the in-app updater: instead of overwriting the app, Dark Matter shows the upgrade command, and What's New opens after you relaunch.</p>
+            <div class="asset-links">
+              <a href="https://github.com/hamed-iam/homebrew-tap" target="_blank" rel="noopener noreferrer">hamed-iam/homebrew-tap ↗</a>
+            </div>
+          </article>
+
+          <article class="install-card reveal">
+            <div class="install-card-head">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5z"/><path d="m8.5 10 2 2-2 2M12.5 14h3"/></svg></span>
+              <span class="badge">CLI</span>
+            </div>
+            <h3>Linux &amp; Windows CLI</h3>
+            <p>The native app is macOS-only. On Linux and Windows, use <code>dmctl</code> for scripting, notifications, and terminal chat.</p>
+            <div class="cli-actions">
+              <a class="btn btn-secondary btn-small" id="download-linux" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/dmctl-0.6.0-linux-x86_64.tar.gz" target="_blank" rel="noopener noreferrer">Linux x86_64 <span class="btn-meta" data-asset-size="linux">1.3 MB</span></a>
+              <a class="btn btn-secondary btn-small" id="download-windows" href="https://github.com/hamed-iam/darkmatter/releases/download/v0.6.0/dmctl-0.6.0-windows-x86_64.zip" target="_blank" rel="noopener noreferrer">Windows x86_64 <span class="btn-meta" data-asset-size="windows">1.2 MB</span></a>
+            </div>
+            <p class="install-note">macOS is the only platform with the live WebSocket UI; Linux and Windows <code>dmctl</code> use REST. Build from source with Swift 6 if you prefer.</p>
+            <div class="asset-links">
+              <a href="https://github.com/hamed-iam/darkmatter/releases" target="_blank" rel="noopener noreferrer">Browse release assets ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="update-grid reveal">
+          <div class="update-card">
+            <span class="step-number">01</span>
+            <h3>Standalone app updates</h3>
+            <p>The app checks GitHub Releases periodically and shows a compact banner when a new stable version exists. Download &amp; Install runs inside the app with progress, verification, and safe retry.</p>
+          </div>
+          <div class="update-card">
+            <span class="step-number">02</span>
+            <h3>Homebrew updates</h3>
+            <p>Run <code>brew upgrade --cask dark-matter</code>. Dark Matter detects Homebrew-managed installs, never tries to overwrite them, and shows the What's New changelog after the upgraded app relaunches.</p>
+          </div>
+          <div class="update-card">
+            <span class="step-number">03</span>
+            <h3>What's New, when you're ready</h3>
+            <p>After an update, a changelog sheet summarizes what changed. Dismiss it or revisit it anytime from <strong>Settings → About → What's New</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELEASES -->
+    <section class="section" id="releases">
+      <div class="container">
+        <div class="section-head section-head-row reveal">
+          <div>
+            <span class="eyebrow">Changelog</span>
+            <h2>Release history. <span class="gradient-text">Always current.</span></h2>
+            <p>Version and download links are pulled live from GitHub Releases, with a built-in fallback if the API is unavailable.</p>
+          </div>
+          <a class="btn btn-secondary btn-small" href="https://github.com/hamed-iam/darkmatter/releases" target="_blank" rel="noopener noreferrer">All releases on GitHub ↗</a>
+        </div>
+
+        <div class="release-status reveal" id="release-status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Loading latest release from GitHub…</span>
+        </div>
+
+        <div class="release-list reveal" id="release-list" aria-live="polite">
+          <div class="release-skeleton" aria-hidden="true"></div>
+          <div class="release-skeleton" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container faq-layout">
+        <div class="section-head reveal">
+          <span class="eyebrow">Questions</span>
+          <h2>Good to know <span class="gradient-text">before you dive in.</span></h2>
+          <p>Short answers to the things people ask most. Still stuck? Open an issue on GitHub and include your macOS version and server version.</p>
+          <a class="btn btn-secondary btn-small" href="https://github.com/hamed-iam/darkmatter/issues" target="_blank" rel="noopener noreferrer">Ask on GitHub Issues ↗</a>
+        </div>
+
+        <div class="faq-list reveal">
+          <details open>
+            <summary>Is Dark Matter free and open source?</summary>
+            <p>Yes. Dark Matter is MIT licensed and the complete source lives on <a href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">GitHub</a>. There is no account, telemetry, or paid tier.</p>
+          </details>
+          <details>
+            <summary>Does it work with my existing Mattermost server?</summary>
+            <p>Yes. Dark Matter connects directly to your Mattermost server — no plugin, proxy, or forked backend. Sign in with your server URL and credentials. It is tested against Mattermost 11.7 and works with any reasonably recent server.</p>
+          </details>
+          <details>
+            <summary>What are the macOS requirements?</summary>
+            <p>macOS 14 Sonoma or later. The app is built with native SwiftUI and AppKit, is roughly 3 MB as a download, and launches in about 0.3 seconds.</p>
+          </details>
+          <details>
+            <summary>Is there a Linux or Windows app?</summary>
+            <p>The full desktop UI is macOS-native. Linux and Windows get <code>dmctl</code>, a small command-line client for scripting and terminal workflows. Live WebSocket updates are macOS-only; the CLI uses REST plus its own commands.</p>
+          </details>
+          <details>
+            <summary>How do updates work?</summary>
+            <p>Standalone downloads check GitHub Releases periodically and show a small update banner. You can download and install in-app with progress, verification, and retry. If you installed with Homebrew, Dark Matter detects that and shows the correct <code>brew upgrade --cask dark-matter</code> command instead of trying to replace the app itself.</p>
+          </details>
+          <details>
+            <summary>Why does Homebrew show an update command instead of Download &amp; Install?</summary>
+            <p>Homebrew owns the installation. Overwriting it from inside the app would fight your package manager, so Dark Matter displays a copyable upgrade command and stores the pending changelog. After you upgrade and relaunch, What's New appears automatically.</p>
+          </details>
+          <details>
+            <summary>macOS says Dark Matter can't be opened. What should I do?</summary>
+            <p>Official releases are built with Developer ID signing and Apple notarization when the release credentials are configured. Locally built or ad-hoc-signed copies may trigger Gatekeeper's first-launch warning: right-click the app in Applications, choose <strong>Open</strong>, and confirm. Homebrew installs handle the cask path automatically.</p>
+          </details>
+          <details>
+            <summary>Where are my session, cache, and preferences stored?</summary>
+            <p>Your session token is saved with owner-only permissions in <code>~/Library/Application Support/DarkMatter/session.json</code>. Workspace cache lives under <code>~/Library/Application Support/DarkMatter/cache</code>. Clear cache and open the folder from <strong>Settings → Advanced</strong>; app preferences use macOS defaults. Nothing is sent anywhere except your Mattermost server and GitHub for update checks.</p>
+          </details>
+          <details>
+            <summary>How do I uninstall Dark Matter?</summary>
+            <p>Drag Dark Matter from Applications to the Trash, or run <code>brew uninstall --cask dark-matter</code> for a Homebrew install. Use <code>brew uninstall --zap --cask dark-matter</code> to also remove application support, caches, preferences, and saved state. Standalone users can remove those folders manually.</p>
+          </details>
+          <details>
+            <summary>Which keyboard shortcuts are available?</summary>
+            <p><kbd>⌘K</kbd> Quick Switcher · <kbd>⌘R</kbd> Refresh · <kbd>⇧⌘A</kbd> Mark all as read · <kbd>⌘⇧F</kbd> Search · <kbd>⌘,</kbd> Settings. Most controls also have accessible labels and visible focus rings.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <span class="eyebrow">Ready when you are</span>
+          <h2>Stop tab-hopping.<br><span class="gradient-text">Start chatting natively.</span></h2>
+          <p>Download the latest macOS build or install with Homebrew. Your workspace will feel faster in about three seconds.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-large" id="footer-primary-download" href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-download"><path d="M12 3v11.2M7.4 10.4 12 15l4.6-4.6M4.5 19.5h15"/></svg>
+              Download for macOS <span class="version-chip" data-release-version>v0.6.0</span>
+            </a>
+            <a class="btn btn-secondary btn-large" href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-github"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.4 11.4 0 0 0 12 .6Z"/></svg>
+              View source on GitHub
+            </a>
+          </div>
+          <div class="cta-brew">
+            <span>Homebrew:</span>
+            <code id="brewcask-footer">brew install --cask hamed-iam/tap/dark-matter</code>
+            <button class="copy-mini" type="button" data-copy-target="brewcask-footer" aria-label="Copy Homebrew command">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Dark Matter home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/><ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 18 18)"/><circle cx="18" cy="18" r="5.6" fill="currentColor"/><circle cx="18" cy="18" r="2.3" fill="var(--bg)"/></svg>
+          </span>
+          <span class="brand-name">Dark Matter</span>
+        </a>
+        <p>A fast, beautiful, native Mattermost desktop client for macOS. Built with SwiftUI + AppKit. No Electron.</p>
+        <span class="footer-license">MIT licensed · © <span id="year">2026</span> Dark Matter contributors</span>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#themes">Themes</a>
+        <a href="#install">Install</a>
+        <a href="#releases">Releases</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Get Dark Matter</h4>
+        <a href="https://github.com/hamed-iam/darkmatter/releases/latest" target="_blank" rel="noopener noreferrer">Latest release</a>
+        <a href="https://github.com/hamed-iam/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew tap</a>
+        <a href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a href="https://github.com/hamed-iam/darkmatter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+      </div>
+      <div class="footer-col">
+        <h4>Community</h4>
+        <a href="https://github.com/hamed-iam/darkmatter" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        <a href="https://github.com/hamed-iam/darkmatter/discussions" target="_blank" rel="noopener noreferrer">Discussions</a>
+        <a href="https://github.com/hamed-iam/darkmatter/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+        <a href="https://github.com/hamed-iam/darkmatter/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Made for people who live in Mattermost.</span>
+      <a href="#top" class="back-top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image preview">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">✕</button>
+    <img id="lightbox-image" alt="">
+    <p id="lightbox-caption"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

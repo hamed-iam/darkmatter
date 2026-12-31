@@ -1,6 +1,7 @@
 # Dark Matter
 
 **A fast, beautiful, native Mattermost desktop client.**<br>
+**[Website](https://hamed-iam.github.io/darkmatter/) · [Download](https://github.com/hamed-iam/darkmatter/releases/latest) · [Homebrew](https://github.com/hamed-iam/homebrew-tap)**<br>
 Tiny footprint. Instant launch. Eleven themes. No Electron.
 
 [![CI](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml/badge.svg)](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml)
