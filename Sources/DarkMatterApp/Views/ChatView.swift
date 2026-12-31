@@ -4,6 +4,9 @@ import SwiftUI
 struct ChatView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @AppStorage(SettingsKeys.groupMessages) private var groupMessages = true
+    @AppStorage(SettingsKeys.dateSeparators) private var dateSeparators = true
+    @AppStorage(SettingsKeys.typingIndicators) private var typingIndicators = true
     let channel: Channel
 
     @State private var deleteTarget: Post?
@@ -68,7 +71,7 @@ struct ChatView: View {
                 )
             } else {
                 Image(systemName: channel.isGroup ? "person.2.fill" : channel.symbolName)
-                    .font(.system(size: 13, weight: .semibold))
+                    .dmFont(size: 13, weight: .semibold)
                     .foregroundStyle(palette.accent)
                     .frame(width: 28, height: 28)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(palette.accentSoft))
@@ -76,18 +79,18 @@ struct ChatView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(channel.isDirectOrGroup ? store.displayName(for: channel) : "#\(channel.name.isEmpty ? store.displayName(for: channel) : channel.name)")
-                        .font(.system(size: 16, weight: .bold))
+                        .dmFont(size: 16, weight: .bold)
                         .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     if store.isMuted(channelId: channel.id) {
                         Image(systemName: "bell.slash.fill")
-                            .font(.system(size: 10))
+                            .dmFont(size: 10)
                             .foregroundStyle(palette.textSecondary)
                             .help("Muted")
                     }
                     if store.isFavorite(channelId: channel.id) {
                         Image(systemName: "star.fill")
-                            .font(.system(size: 10))
+                            .dmFont(size: 10)
                             .foregroundStyle(palette.away)
                             .help("Favorite")
                     }
@@ -125,7 +128,7 @@ struct ChatView: View {
     private func headerButton(symbol: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .dmFont(size: 13, weight: .semibold)
                 .foregroundStyle(palette.textSecondary)
                 .frame(width: 28, height: 28)
                 .background(Circle().fill(palette.hoverFill))
@@ -161,10 +164,11 @@ struct ChatView: View {
                     ForEach(Array(messages.enumerated()), id: \.element.id) { index, post in
                         let previous = index > 0 ? messages[index - 1] : nil
                         let newDay = previous.map { MessageGrouping.isDifferentDay($0.createAt, post.createAt) } ?? true
-                        if newDay && !post.isSystemMessage {
+                        if dateSeparators && newDay && !post.isSystemMessage {
                             DateSeparatorView(milliseconds: post.createAt)
                         }
-                        let grouped = !newDay
+                        let grouped = groupMessages
+                            && !newDay
                             && !post.isSystemMessage
                             && !(previous?.isSystemMessage ?? true)
                             && (previous.map { MessageGrouping.shouldGroup(previous: $0, current: post) } ?? false)
@@ -223,7 +227,7 @@ struct ChatView: View {
     @ViewBuilder
     private var typingIndicator: some View {
         let typing = store.typingUsers(in: channel.id)
-        if !typing.isEmpty {
+        if typingIndicators, !typing.isEmpty {
             let names = typing.prefix(3).map { store.displayName(for: $0.userId) }
             let text: String = {
                 if names.count == 1 { return "\(names[0]) is typing…" }
@@ -252,7 +256,7 @@ struct DateSeparatorView: View {
         HStack(spacing: 10) {
             Rectangle().fill(palette.separator).frame(height: 1)
             Text(DMTime.day(milliseconds))
-                .font(.system(size: 11, weight: .semibold))
+                .dmFont(size: 11, weight: .semibold)
                 .foregroundStyle(palette.textSecondary)
                 .fixedSize()
             Rectangle().fill(palette.separator).frame(height: 1)

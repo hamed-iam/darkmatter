@@ -295,6 +295,51 @@ public actor MattermostClient {
         return response.body
     }
 
+    // MARK: - Profile & sessions
+
+    /// Partially updates the signed-in user's profile. Only keys supported by the server are applied.
+    public func updateUserProfile(userId: String, fields: [String: String]) async throws -> User {
+        let data = try JSONSerialization.data(withJSONObject: fields, options: [])
+        let response = try await sendRaw(method: "PUT", path: "users/\(userId)/patch", body: data)
+        try validate(response)
+        return try decode(User.self, from: response.body)
+    }
+
+    public func uploadUserAvatar(userId: String, imageData: Data, filename: String = "avatar.png", mimeType: String = "image/png") async throws {
+        let boundary = "DarkMatter-\(UUID().uuidString)"
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        let safeName = filename.replacingOccurrences(of: "\"", with: "%22")
+        body.append(Data("Content-Disposition: form-data; name=\"image\"; filename=\"\(safeName)\"\r\n".utf8))
+        body.append(Data("Content-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(imageData)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        var request = try makeRequest(method: "POST", path: "users/\(userId)/image", authenticated: true)
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        let response = try await transport.send(request)
+        try validate(response)
+    }
+
+    public func deleteUserAvatar(userId: String) async throws {
+        let response = try await sendRaw(method: "DELETE", path: "users/\(userId)/image", body: nil)
+        try validate(response)
+    }
+
+    public func getUserSessions(userId: String) async throws -> [UserSession] {
+        try await get("users/\(userId)/sessions")
+    }
+
+    public func revokeUserSession(userId: String, sessionId: String) async throws {
+        let response = try await sendRaw(method: "POST", path: "users/\(userId)/sessions/\(sessionId)/revoke", body: nil)
+        try validate(response)
+    }
+
+    public func revokeAllUserSessions(userId: String) async throws {
+        let response = try await sendRaw(method: "POST", path: "users/\(userId)/sessions/revoke/all", body: nil)
+        try validate(response)
+    }
+
     // MARK: - Core request machinery
 
     private func get<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
@@ -388,7 +433,7 @@ public actor MattermostClient {
 }
 
 public enum AppInfo {
-    public static let version = "0.4.0"
+    public static let version = "0.5.0"
     public static let build = "1"
 
     public static var platformName: String {

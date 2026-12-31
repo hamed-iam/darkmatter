@@ -14,10 +14,11 @@ struct ThemeBackdropView: View {
 
     @AppStorage(AppearanceStorage.animateKey) private var animateBackgrounds = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SettingsKeys.reduceMotion) private var reduceMotionOverride = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var isAnimating: Bool {
-        allowsAnimation && animateBackgrounds && !reduceMotion && scenePhase == .active
+        allowsAnimation && animateBackgrounds && !(reduceMotion || reduceMotionOverride) && scenePhase == .active
     }
 
     var body: some View {

@@ -275,11 +275,15 @@ struct ThemePalette {
         theme: AppTheme,
         appearance: AppearanceMode,
         systemScheme: ColorScheme,
-        accent choice: AccentChoice
+        accent choice: AccentChoice,
+        highContrast: Bool = false
     ) -> ThemePalette {
         let scheme = appearance.resolvedScheme(systemScheme: systemScheme)
         let isDark = scheme == .dark
         let spec = ThemeSpec.make(theme: theme, isDark: isDark)
+        let border = highContrast ? spec.border.opacity(1.8) : spec.border
+        let separator = highContrast ? spec.separator.opacity(1.8) : spec.separator
+        let hoverFill = highContrast ? spec.hover.opacity(1.5) : spec.hover
 
         let override = choice.color(isDark: isDark)
         let accent = override ?? spec.accent
@@ -302,9 +306,9 @@ struct ThemePalette {
             threadBackground: spec.thread,
             surface: spec.surface,
             panelBackground: spec.panel,
-            hoverFill: spec.hover,
-            border: spec.border,
-            separator: spec.separator,
+            hoverFill: hoverFill,
+            border: border,
+            separator: separator,
             textPrimary: spec.textPrimary,
             textSecondary: spec.textSecondary,
             textTertiary: spec.textTertiary,
@@ -798,6 +802,9 @@ struct ThemeScope<Content: View>: View {
     @AppStorage(AppearanceStorage.themeKey) private var themeRaw = AppTheme.midnight.rawValue
     @AppStorage(AppearanceStorage.appearanceKey) private var appearanceRaw = AppearanceMode.system.rawValue
     @AppStorage(AppearanceStorage.accentKey) private var accentRaw = AccentChoice.theme.rawValue
+    @AppStorage(SettingsKeys.fontSize) private var fontSizeRaw = FontSizeOption.medium.rawValue
+    @AppStorage(SettingsKeys.density) private var densityRaw = DensityOption.comfortable.rawValue
+    @AppStorage(SettingsKeys.highContrast) private var highContrastEnabled = false
     @Environment(\.colorScheme) private var systemScheme
     @ViewBuilder var content: () -> Content
 
@@ -807,19 +814,27 @@ struct ThemeScope<Content: View>: View {
     }
 
     var body: some View {
+        let fontScale = (FontSizeOption(rawValue: fontSizeRaw) ?? .medium).scale
+        let density = DensityOption(rawValue: densityRaw) ?? .comfortable
         let palette = ThemePalette.resolve(
             theme: AppTheme(rawValue: themeRaw) ?? .midnight,
             appearance: AppearanceMode(rawValue: appearanceRaw) ?? .system,
             systemScheme: systemScheme,
-            accent: AccentChoice(rawValue: accentRaw) ?? .theme
+            accent: AccentChoice(rawValue: accentRaw) ?? .theme,
+            highContrast: highContrastEnabled
         )
         content()
             .environment(\.palette, palette)
+            .environment(\.dmFontScale, fontScale)
+            .environment(\.dmDensity, density)
+            .environment(\.dmHighContrast, highContrastEnabled)
             .preferredColorScheme(palette.preferredColorScheme)
             .tint(palette.accent)
             .fontDesign(palette.fontDesign)
             .animation(.easeInOut(duration: 0.2), value: themeRaw)
             .animation(.easeInOut(duration: 0.2), value: appearanceRaw)
+            .animation(.easeInOut(duration: 0.16), value: fontSizeRaw)
+            .animation(.easeInOut(duration: 0.16), value: highContrastEnabled)
     }
 }
 

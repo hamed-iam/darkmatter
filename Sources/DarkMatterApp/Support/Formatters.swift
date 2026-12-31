@@ -7,13 +7,6 @@ enum DMTheme {
 }
 
 enum DMTime {
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter
-    }()
-
     private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -22,7 +15,10 @@ enum DMTime {
     }()
 
     static func time(_ milliseconds: Int64) -> String {
-        timeFormatter.string(from: Date(timeIntervalSince1970: Double(milliseconds) / 1000))
+        let formatter = DateFormatter()
+        formatter.locale = .autoupdatingCurrent
+        formatter.setLocalizedDateFormatFromTemplate(UserDefaults.standard.bool(forKey: SettingsKeys.use24Hour) ? "Hm" : "hm")
+        return formatter.string(from: Date(timeIntervalSince1970: Double(milliseconds) / 1000))
     }
 
     static func day(_ milliseconds: Int64) -> String {

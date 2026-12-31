@@ -19,8 +19,25 @@ final class MacNotificationService: NSObject, NotificationService, UNUserNotific
     private var isConfigured = false
     private var authorizationRequested = false
 
-    private var isAvailable: Bool {
+    var isAvailable: Bool {
         Bundle.main.bundleURL.pathExtension == "app" && Bundle.main.bundleIdentifier != nil
+    }
+
+    /// Current macOS notification permission for this app.
+    func permissionStatus() async -> UNAuthorizationStatus {
+        guard isAvailable else { return .denied }
+        configure()
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// Explicitly asks macOS for notification permission from Settings.
+    @discardableResult
+    func requestPermission() async -> Bool {
+        guard isAvailable else { return false }
+        configure()
+        let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        if granted { authorizationRequested = true }
+        return granted
     }
 
     func configure() {
@@ -50,7 +67,7 @@ final class MacNotificationService: NSObject, NotificationService, UNUserNotific
         let content = UNMutableNotificationContent()
         content.title = notification.title
         content.body = notification.body
-        content.sound = .default
+        content.sound = notification.playsSound ? .default : nil
         content.threadIdentifier = notification.channelId
         content.userInfo = [
             "channel_id": notification.channelId,
@@ -83,7 +100,8 @@ final class MacNotificationService: NSObject, NotificationService, UNUserNotific
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .sound])
+        let hasSound = notification.request.content.sound != nil
+        completionHandler(hasSound ? [.banner, .sound] : [.banner])
     }
 
     func userNotificationCenter(

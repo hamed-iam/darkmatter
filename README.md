@@ -116,6 +116,30 @@ redistributing copyrighted assets.
   <img src="docs/screenshots/login-light.jpg" width="46%" alt="Sakura light login screen">
 </p>
 
+### Settings, in one place
+
+Open **Settings** with **⌘,** to configure Dark Matter. The window is organized into nine focused tabs, and every preference is applied immediately and remembered across launches.
+
+| Tab | What you can do |
+| --- | --- |
+| **Profile** | Update your display name, title, first/last name, username or email (when your server permits it), upload or reset your profile photo, and change your availability. |
+| **Notifications** | Choose what triggers desktop alerts, toggle sounds and message previews, manage keyword alerts, and check macOS notification permission. |
+| **Appearance** | Pick a theme and Light / Dark / System appearance, accent color, and background animation. |
+| **Messaging** | Control Enter-to-send, Markdown rendering, emoji shortcodes, message grouping, date separators, typing indicators, search previews, link previews, and 24-hour time. |
+| **Sidebar & Navigation** | Show or hide Favorites, Channels and Direct Messages; toggle channel icons and unread indicators; choose channel sort order. |
+| **Privacy & Security** | Manage typing indicators, review active Mattermost sessions and revoke them, and sign out of this device. |
+| **Advanced** | Inspect and clear the local cache, view connection diagnostics, and copy a diagnostic report. |
+| **Accessibility** | Adjust font size and density, enable high contrast, reduce or disable background motion, and toggle keyboard shortcut hints. |
+| **About** | See app and server details, copy diagnostics, check for updates, and read the license. |
+
+**Client-side vs. server-side:** Profile changes, presence, sessions and profile photos are sent to your Mattermost server and may be restricted by server policy or SSO. Appearance, accessibility, messaging, sidebar, notification delivery and cache preferences are stored locally on this Mac and do not change your server settings. Keyword matching and notification choices happen on this device, so they work even when a server doesn't offer custom keyword rules.
+
+<p align="center">
+  <img src="docs/screenshots/settings-profile.png" width="46%" alt="Profile settings">
+  &nbsp;
+  <img src="docs/screenshots/settings-notifications.png" width="46%" alt="Notification settings">
+</p>
+
 ---
 
 ## What's inside
@@ -251,7 +275,7 @@ CLI already work. Native Windows and Linux GUIs will sit on top of the same engi
 
 ```bash
 swift build                     # core, dmctl and (on macOS) the app
-swift test                      # 48 unit tests, no network needed
+swift test                      # 50 unit tests, no network needed
 scripts/package-macos.sh        # build .app, .zip and .dmg into dist/macos
 scripts/package-cli.sh linux    # package dmctl for Linux
 ```
@@ -271,12 +295,12 @@ swift build --product dmctl
 
 Every push and pull request runs GitHub Actions:
 
-- **macOS** — build, 48 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
+- **macOS** — build, 50 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
 - **Linux** — unit tests, package and smoke-test `dmctl`
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Pushing a tag like `v0.4.0` runs the release workflow, which builds and publishes all artifacts to
+Pushing a tag like `v0.5.0` runs the release workflow, which builds and publishes all artifacts to
 GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
 `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
@@ -288,7 +312,7 @@ GitHub Releases. For signed and notarized macOS builds, add these repository sec
 Sources/DarkMatterCore/   Shared engine — REST client, WebSocket client, state store, cache, notification policy
 Sources/DarkMatterApp/    macOS SwiftUI app — views, themes, native notifications
 Sources/dmctl/            Headless CLI + live end-to-end test harness
-Tests/                    48 unit tests with an in-memory Mattermost server
+Tests/                    50 unit tests with an in-memory Mattermost server
 ```
 
 - **One engine, many UIs.** `ChatStore` is the single source of truth for the app and CLI. It

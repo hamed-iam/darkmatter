@@ -69,7 +69,7 @@ private struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "bubble.left.and.bubble.right.fill")
-                .font(.system(size: 40, weight: .regular))
+                .dmFont(size: 40, weight: .regular)
                 .foregroundStyle(palette.accent.opacity(0.85))
                 .frame(width: 76, height: 76)
                 .background(Circle().fill(palette.accentSoft))

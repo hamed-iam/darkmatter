@@ -5,6 +5,7 @@ struct SearchView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var palette
+    @AppStorage(SettingsKeys.searchPreviews) private var showSearchPreviews = true
     @State private var terms = ""
     @State private var hoveredPostID: String?
     @FocusState private var focused: Bool
@@ -17,7 +18,7 @@ struct SearchView: View {
                 TextField("Search messages in this team…", text: $terms)
                     .textFieldStyle(.plain)
                     .foregroundStyle(palette.textPrimary)
-                    .font(.system(size: 15))
+                    .dmFont(size: 15)
                     .focused($focused)
                     .onSubmit { runSearch() }
                 if store.isSearching {
@@ -72,7 +73,7 @@ struct SearchView: View {
     private func placeholder(_ text: String, symbol: String) -> some View {
         VStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 32, weight: .light))
+                .dmFont(size: 32, weight: .light)
                 .foregroundStyle(palette.textTertiary)
             Text(text)
                 .font(.callout)
@@ -92,26 +93,32 @@ struct SearchView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(store.displayName(for: post.userId))
-                            .font(.system(size: 13, weight: .semibold))
+                            .dmFont(size: 13, weight: .semibold)
                             .foregroundStyle(palette.textPrimary)
                         if let channel = store.channel(id: post.channelId) {
                             Text(channel.isDirectOrGroup ? store.displayName(for: channel) : "#\(channel.name)")
-                                .font(.system(size: 11.5))
+                                .dmFont(size: 11.5)
                                 .foregroundStyle(palette.textSecondary)
                         }
                         Spacer()
                         Text(DMTime.relative(post.createAt))
-                            .font(.system(size: 10.5))
+                            .dmFont(size: 10.5)
                             .foregroundStyle(palette.textTertiary)
                     }
-                    Text(EmojiCatalog.replacingShortcodes(in: MessageText.plainText(from: post.message, maxLength: 240)))
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(palette.textPrimary)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
+                    if showSearchPreviews {
+                        Text(EmojiCatalog.replacingShortcodes(in: MessageText.plainText(from: post.message, maxLength: 240)))
+                            .dmFont(size: 12.5)
+                            .foregroundStyle(palette.textPrimary)
+                            .lineLimit(3)
+                            .multilineTextAlignment(.leading)
+                    } else {
+                        Text("Message preview hidden")
+                            .dmFont(size: 12.5)
+                            .foregroundStyle(palette.textTertiary)
+                    }
                     if post.isReply {
                         Label("Reply in thread", systemImage: "arrow.turn.down.right")
-                            .font(.system(size: 10.5))
+                            .dmFont(size: 10.5)
                             .foregroundStyle(palette.textSecondary)
                     }
                 }

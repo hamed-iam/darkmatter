@@ -25,7 +25,7 @@ struct AvatarView: View {
                 .frame(width: size, height: size)
                 .overlay(
                     Text(initials)
-                        .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
+                        .dmFont(size: size * 0.38, weight: .semibold, design: .rounded)
                         .foregroundStyle(.white)
                 )
             if let status {
@@ -86,7 +86,7 @@ struct UnreadBadge: View {
     var body: some View {
         if count > 0 {
             Text(count > 99 ? "99+" : "\(count)")
-                .font(.system(size: 11, weight: .bold))
+                .dmFont(size: 11, weight: .bold)
                 .foregroundStyle(palette.mentionText)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1.5)
@@ -148,12 +148,12 @@ struct ChannelIcon: View {
     var body: some View {
         if channel.isDirect, let other = channel.otherParticipantIDs(currentUserID: currentUserID ?? "").first {
             Image(systemName: "person.fill")
-                .font(.system(size: 12, weight: .medium))
+                .dmFont(size: 12, weight: .medium)
                 .foregroundStyle(palette.textSecondary)
                 .frame(width: 16)
         } else {
             Image(systemName: channel.symbolName)
-                .font(.system(size: 12, weight: .semibold))
+                .dmFont(size: 12, weight: .semibold)
                 .foregroundStyle(palette.textSecondary)
                 .frame(width: 16)
         }

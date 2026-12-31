@@ -115,3 +115,56 @@ public struct User: Codable, Identifiable, Hashable, Sendable {
     public var isSystemAdmin: Bool { roleSet.contains("system_admin") }
     public var isGuest: Bool { roleSet.contains("system_guest") }
 }
+
+/// A Mattermost user session as returned by `GET /users/:user_id/sessions`.
+public struct UserSession: Codable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var userId: String
+    public var createAt: Int64
+    public var expiresAt: Int64
+    public var lastActivityAt: Int64
+    public var props: [String: String]
+
+    public init(
+        id: String,
+        userId: String,
+        createAt: Int64 = 0,
+        expiresAt: Int64 = 0,
+        lastActivityAt: Int64 = 0,
+        props: [String: String] = [:]
+    ) {
+        self.id = id
+        self.userId = userId
+        self.createAt = createAt
+        self.expiresAt = expiresAt
+        self.lastActivityAt = lastActivityAt
+        self.props = props
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, props
+        case userId = "user_id"
+        case createAt = "create_at"
+        case expiresAt = "expires_at"
+        case lastActivityAt = "last_activity_at"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = c.decodeString(.id)
+        userId = c.decodeLenient(String.self, forKey: .userId) ?? ""
+        createAt = c.decodeLenient(Int64.self, forKey: .createAt) ?? 0
+        expiresAt = c.decodeLenient(Int64.self, forKey: .expiresAt) ?? 0
+        lastActivityAt = c.decodeLenient(Int64.self, forKey: .lastActivityAt) ?? 0
+        props = c.decodeLenient([String: String].self, forKey: .props) ?? [:]
+    }
+
+    /// Best-effort human description from Mattermost session props.
+    public var deviceDescription: String {
+        let platform = props["platform"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let os = props["os"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let browser = props["browser"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let parts = [platform, os, browser].filter { !$0.isEmpty }
+        return parts.isEmpty ? "Mattermost session" : parts.joined(separator: " · ")
+    }
+}

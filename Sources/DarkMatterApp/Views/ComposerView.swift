@@ -6,6 +6,8 @@ import SwiftUI
 struct ComposerView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @AppStorage(SettingsKeys.enterToSend) private var enterToSend = true
+    @AppStorage(SettingsKeys.sendTyping) private var sendTyping = true
     let channelId: String
     let rootId: String
     let draftKey: String
@@ -25,10 +27,10 @@ struct ComposerView: View {
             TextField(placeholder, text: $text, axis: .vertical)
                 .textFieldStyle(.plain)
                 .foregroundStyle(palette.textPrimary)
-                .font(.system(size: 13.5))
+                .dmFont(size: 13.5)
                 .lineLimit(1...8)
                 .focused($focused)
-                .onSubmit { send() }
+                .onSubmit { if enterToSend { send() } }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .background(
@@ -44,13 +46,14 @@ struct ComposerView: View {
 
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 28))
+                    .dmFont(size: 28)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(canSend ? palette.accent : palette.textTertiary.opacity(0.55))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
-            .help("Send message (↩)")
+            .help(enterToSend ? "Send message (↩)" : "Send message (⌘↩)")
+            .keyboardShortcut(.return, modifiers: .command)
             .accessibilityLabel("Send message")
         }
         .padding(.horizontal, 12)
@@ -67,6 +70,7 @@ struct ComposerView: View {
     }
 
     private func notifyTypingIfNeeded() {
+        guard sendTyping else { return }
         let now = Date()
         guard now.timeIntervalSince(lastTypingSent) > 3 else { return }
         lastTypingSent = now

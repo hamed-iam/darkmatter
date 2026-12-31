@@ -4,6 +4,12 @@ import SwiftUI
 struct SidebarView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @Environment(\.dmDensity) private var density
+    @AppStorage(SettingsKeys.showFavorites) private var showFavorites = true
+    @AppStorage(SettingsKeys.showChannels) private var showChannels = true
+    @AppStorage(SettingsKeys.showDirectMessages) private var showDirectMessages = true
+    @AppStorage(SettingsKeys.channelSort) private var channelSortRaw = ChannelSortOption.alphabetical.rawValue
+    @AppStorage(SettingsKeys.keyboardHints) private var keyboardHints = true
     let onSearch: () -> Void
     let onQuickSwitcher: () -> Void
     let onSettings: () -> Void
@@ -16,16 +22,35 @@ struct SidebarView: View {
 
     private var favorites: [Channel] {
         let favorites = store.favoriteChannelIDs
-        return store.sortedChannels(for: teamID).filter { favorites.contains($0.id) }
+        return channelsSorted(store.sortedChannels(for: teamID)).filter { favorites.contains($0.id) }
     }
 
     private var regularChannels: [Channel] {
         let favoriteIDs = store.favoriteChannelIDs
-        return store.sortedChannels(for: teamID).filter { !$0.isDirectOrGroup && !favoriteIDs.contains($0.id) }
+        return channelsSorted(store.sortedChannels(for: teamID)).filter { !$0.isDirectOrGroup && !favoriteIDs.contains($0.id) }
     }
 
     private var directChannels: [Channel] {
-        store.sortedChannels(for: teamID).filter(\.isDirectOrGroup)
+        channelsSorted(store.sortedChannels(for: teamID)).filter(\.isDirectOrGroup)
+    }
+
+    private func channelsSorted(_ channels: [Channel]) -> [Channel] {
+        switch ChannelSortOption(rawValue: channelSortRaw) ?? .alphabetical {
+        case .alphabetical:
+            return channels.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+        case .unreadFirst:
+            return channels.sorted {
+                let lhsUnread = store.unreadCount(for: $0.id) > 0
+                let rhsUnread = store.unreadCount(for: $1.id) > 0
+                if lhsUnread != rhsUnread { return lhsUnread }
+                return $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending
+            }
+        case .recentActivity:
+            return channels.sorted {
+                if $0.lastPostAt != $1.lastPostAt { return $0.lastPostAt > $1.lastPostAt }
+                return $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending
+            }
+        }
     }
 
     var body: some View {
@@ -35,21 +60,25 @@ struct SidebarView: View {
             separator
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
-                    if !favorites.isEmpty {
+                    if showFavorites && !favorites.isEmpty {
                         sectionHeader("Favorites", symbol: "star.fill")
                         ForEach(favorites) { channelRow($0) }
                     }
-                    sectionHeader("Channels", symbol: "number")
-                    if regularChannels.isEmpty {
-                        emptyHint("No channels in this team")
-                    } else {
-                        ForEach(regularChannels) { channelRow($0) }
+                    if showChannels {
+                        sectionHeader("Channels", symbol: "number")
+                        if regularChannels.isEmpty {
+                            emptyHint("No channels in this team")
+                        } else {
+                            ForEach(regularChannels) { channelRow($0) }
+                        }
                     }
-                    sectionHeader("Direct Messages", symbol: "person.2.fill")
-                    if directChannels.isEmpty {
-                        emptyHint("No conversations yet")
-                    } else {
-                        ForEach(directChannels) { channelRow($0) }
+                    if showDirectMessages {
+                        sectionHeader("Direct Messages", symbol: "person.2.fill")
+                        if directChannels.isEmpty {
+                            emptyHint("No conversations yet")
+                        } else {
+                            ForEach(directChannels) { channelRow($0) }
+                        }
                     }
                 }
                 .padding(.horizontal, 8)
@@ -76,7 +105,7 @@ struct SidebarView: View {
             } label: {
                 HStack(spacing: 8) {
                     Text(teamInitials)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .dmFont(size: 12, weight: .bold, design: .rounded)
                         .foregroundStyle(palette.onAccent)
                         .frame(width: 28, height: 28)
                         .background(
@@ -85,11 +114,11 @@ struct SidebarView: View {
                         )
                         .shadow(color: palette.accent.opacity(0.32), radius: 4, x: 0, y: 2)
                     Text(selectedTeamName)
-                        .font(.system(size: 15, weight: .bold))
+                        .dmFont(size: 15, weight: .bold)
                         .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
+                        .dmFont(size: 10, weight: .semibold)
                         .foregroundStyle(palette.textSecondary)
                 }
                 .contentShape(Rectangle())
@@ -107,7 +136,7 @@ struct SidebarView: View {
             Spacer()
             Button(action: onQuickSwitcher) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13, weight: .semibold))
+                    .dmFont(size: 13, weight: .semibold)
                     .foregroundStyle(palette.textSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(palette.hoverFill))
@@ -124,7 +153,7 @@ struct SidebarView: View {
     private var teamMenu: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("TEAMS")
-                .font(.system(size: 10, weight: .bold))
+                .dmFont(size: 10, weight: .bold)
                 .tracking(0.6)
                 .foregroundStyle(palette.textTertiary)
                 .padding(.horizontal, 8)
@@ -132,7 +161,7 @@ struct SidebarView: View {
 
             if store.teams.isEmpty {
                 Text("No teams")
-                    .font(.system(size: 12.5))
+                    .dmFont(size: 12.5)
                     .foregroundStyle(palette.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 6)
@@ -146,13 +175,13 @@ struct SidebarView: View {
                     } label: {
                         HStack(spacing: 8) {
                             Text(name)
-                                .font(.system(size: 12.5, weight: .medium))
+                                .dmFont(size: 12.5, weight: .medium)
                                 .foregroundStyle(palette.textPrimary)
                                 .lineLimit(1)
                             Spacer()
                             if selected {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 10, weight: .bold))
+                                    .dmFont(size: 10, weight: .bold)
                                     .foregroundStyle(palette.accent)
                             }
                         }
@@ -185,13 +214,15 @@ struct SidebarView: View {
         Button(action: onSearch) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 12, weight: .medium))
+                    .dmFont(size: 12, weight: .medium)
                 Text("Search messages")
-                    .font(.system(size: 12))
+                    .dmFont(size: 12)
                 Spacer()
-                Text("⌘⇧F")
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(palette.textTertiary)
+                if keyboardHints {
+                    Text("⌘⇧F")
+                        .dmFont(size: 10, weight: .medium)
+                        .foregroundStyle(palette.textTertiary)
+                }
             }
             .foregroundStyle(palette.textSecondary)
             .padding(.horizontal, 9)
@@ -218,10 +249,10 @@ struct SidebarView: View {
     private func sectionHeader(_ title: String, symbol: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol)
-                .font(.system(size: 9, weight: .bold))
+                .dmFont(size: 9, weight: .bold)
                 .foregroundStyle(palette.accent.opacity(0.9))
             Text(title.uppercased())
-                .font(.system(size: 10.5, weight: .bold))
+                .dmFont(size: 10.5, weight: .bold)
                 .tracking(0.6)
         }
         .foregroundStyle(palette.textSecondary)
@@ -260,17 +291,17 @@ struct SidebarView: View {
                         )
                         VStack(alignment: .leading, spacing: 1) {
                             Text(user.bestName)
-                                .font(.system(size: 13, weight: .semibold))
+                                .dmFont(size: 13, weight: .semibold)
                                 .foregroundStyle(palette.textPrimary)
                                 .lineLimit(1)
                             Text(store.myStatus == .online ? "Online" : store.myStatus.label)
-                                .font(.system(size: 11))
+                                .dmFont(size: 11)
                                 .foregroundStyle(palette.textSecondary)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
+                            .dmFont(size: 9, weight: .semibold)
                             .foregroundStyle(palette.textTertiary)
                     }
                     .contentShape(Rectangle())
@@ -287,7 +318,7 @@ struct SidebarView: View {
             ConnectionIndicator(state: store.connectionState)
             Button(action: onSettings) {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .medium))
+                    .dmFont(size: 13, weight: .medium)
                     .foregroundStyle(palette.textSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(palette.hoverFill))
@@ -312,7 +343,7 @@ struct SidebarView: View {
     private var profileMenu: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("SET STATUS")
-                .font(.system(size: 10, weight: .bold))
+                .dmFont(size: 10, weight: .bold)
                 .tracking(0.6)
                 .foregroundStyle(palette.textTertiary)
                 .padding(.horizontal, 8)
@@ -326,16 +357,16 @@ struct SidebarView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: statusIcon(status))
-                            .font(.system(size: 11, weight: .semibold))
+                            .dmFont(size: 11, weight: .semibold)
                             .frame(width: 16)
                             .foregroundStyle(selected ? palette.accent : palette.textSecondary)
                         Text(status.label)
-                            .font(.system(size: 12.5, weight: .medium))
+                            .dmFont(size: 12.5, weight: .medium)
                             .foregroundStyle(palette.textPrimary)
                         Spacer()
                         if selected {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .bold))
+                                .dmFont(size: 10, weight: .bold)
                                 .foregroundStyle(palette.accent)
                         }
                     }
@@ -359,7 +390,7 @@ struct SidebarView: View {
                 onSettings()
             } label: {
                 Label("Settings…", systemImage: "gearshape")
-                    .font(.system(size: 12.5, weight: .medium))
+                    .dmFont(size: 12.5, weight: .medium)
                     .foregroundStyle(palette.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8)
@@ -373,7 +404,7 @@ struct SidebarView: View {
                 Task { await store.signOut() }
             } label: {
                 Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                    .font(.system(size: 12.5, weight: .medium))
+                    .dmFont(size: 12.5, weight: .medium)
                     .foregroundStyle(palette.dnd)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8)
@@ -418,6 +449,9 @@ private struct ConnectionIndicator: View {
 private struct SidebarChannelRow: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @Environment(\.dmDensity) private var density
+    @AppStorage(SettingsKeys.showChannelIcons) private var showChannelIcons = true
+    @AppStorage(SettingsKeys.showUnreadIndicators) private var showUnreadIndicators = true
     let channel: Channel
     @State private var hovering = false
 
@@ -432,33 +466,37 @@ private struct SidebarChannelRow: View {
             Task { await store.selectChannel(channel.id) }
         } label: {
             HStack(spacing: 8) {
-                leadingIcon
+                if showChannelIcons {
+                    leadingIcon
+                }
                 Text(name)
-                    .font(.system(size: 13.5, weight: unread > 0 || isSelected ? .semibold : .regular))
+                    .dmFont(size: 13.5, weight: unread > 0 || isSelected ? .semibold : .regular)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .foregroundStyle(isSelected ? selectedForeground : (unread > 0 ? palette.textPrimary : palette.textPrimary.opacity(0.82)))
                 if store.isMuted(channelId: channel.id) {
                     Image(systemName: "bell.slash.fill")
-                        .font(.system(size: 9.5))
+                        .dmFont(size: 9.5)
                         .foregroundStyle(isSelected ? selectedForeground.opacity(0.75) : palette.textSecondary)
                 }
                 Spacer(minLength: 4)
-                if mentions > 0 {
-                    UnreadBadge(count: mentions)
-                } else if unread > 0 {
-                    Circle()
-                        .fill(isSelected ? selectedForeground : palette.accent)
-                        .frame(width: 8, height: 8)
+                if showUnreadIndicators {
+                    if mentions > 0 {
+                        UnreadBadge(count: mentions)
+                    } else if unread > 0 {
+                        Circle()
+                            .fill(isSelected ? selectedForeground : palette.accent)
+                            .frame(width: 8, height: 8)
+                    }
                 }
                 if store.isFavorite(channelId: channel.id) {
                     Image(systemName: "star.fill")
-                        .font(.system(size: 8.5))
+                        .dmFont(size: 8.5)
                         .foregroundStyle(isSelected ? selectedForeground.opacity(0.8) : palette.away)
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 6.5)
+            .padding(.vertical, density.sidebarRowPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             .background(
@@ -468,7 +506,7 @@ private struct SidebarChannelRow: View {
             .animation(.easeOut(duration: 0.14), value: isSelected)
             .animation(.easeOut(duration: 0.12), value: hovering)
             .overlay(alignment: .leading) {
-                if !isSelected && unread > 0 && mentions == 0 {
+                if showUnreadIndicators && !isSelected && unread > 0 && mentions == 0 {
                     Capsule()
                         .fill(palette.accent)
                         .frame(width: 3, height: 16)
@@ -507,7 +545,7 @@ private struct SidebarChannelRow: View {
             )
         } else {
             Image(systemName: channel.isGroup ? "person.2.fill" : channel.symbolName)
-                .font(.system(size: 12, weight: .semibold))
+                .dmFont(size: 12, weight: .semibold)
                 .foregroundStyle(isSelected ? selectedForeground.opacity(0.95) : palette.textSecondary)
                 .frame(width: 18)
         }

@@ -19,6 +19,7 @@ public struct NotificationDecision: Equatable, Sendable {
         case directMessage
         case mention
         case channelWideMention
+        case keyword(String)
         case threadReply
         case allMessages
     }
@@ -66,6 +67,8 @@ public struct NotificationPolicy: Sendable, Equatable {
     public var currentUsername: String
     public var mutedChannelIDs: Set<String>
     public var isDoNotDisturb: Bool
+    /// Client-side keyword highlights that trigger a notification like a mention.
+    public var keywords: [String]
 
     public init(
         mode: NotificationMode,
@@ -74,7 +77,8 @@ public struct NotificationPolicy: Sendable, Equatable {
         currentUserID: String,
         currentUsername: String,
         mutedChannelIDs: Set<String>,
-        isDoNotDisturb: Bool = false
+        isDoNotDisturb: Bool = false,
+        keywords: [String] = []
     ) {
         self.mode = mode
         self.isAppActive = isAppActive
@@ -83,6 +87,7 @@ public struct NotificationPolicy: Sendable, Equatable {
         self.currentUsername = currentUsername
         self.mutedChannelIDs = mutedChannelIDs
         self.isDoNotDisturb = isDoNotDisturb
+        self.keywords = keywords
     }
 
     /// - Parameters:
@@ -109,6 +114,10 @@ public struct NotificationPolicy: Sendable, Equatable {
 
         if mentionedByID || mentionedByName { return .notify(.mention) }
         if channelWide { return .notify(.channelWideMention) }
+        let message = post.message.lowercased()
+        if let keyword = keywords.first(where: { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && message.contains($0.lowercased()) }) {
+            return .notify(.keyword(keyword))
+        }
         if isDM { return .notify(.directMessage) }
         if post.isReply {
             if threadRootAuthorID == currentUserID { return .notify(.threadReply) }

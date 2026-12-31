@@ -5,6 +5,8 @@ import SwiftUI
 struct MessageRow: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @Environment(\.dmDensity) private var density
+    @AppStorage(SettingsKeys.linkPreviews) private var showLinkPreviews = true
     let post: Post
     let channel: Channel
     let isGrouped: Bool
@@ -43,7 +45,7 @@ struct MessageRow: View {
                 Group {
                     if hovering {
                         Text(DMTime.time(post.createAt))
-                            .font(.system(size: 10))
+                            .dmFont(size: 10)
                             .foregroundStyle(palette.textTertiary)
                     } else {
                         Color.clear
@@ -65,19 +67,19 @@ struct MessageRow: View {
                 if !isGrouped {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(authorName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .dmFont(size: 14, weight: .semibold)
                             .foregroundStyle(palette.textPrimary)
                         Text(DMTime.time(post.createAt))
-                            .font(.system(size: 10.5))
+                            .dmFont(size: 10.5)
                             .foregroundStyle(palette.textSecondary)
                         if post.wasEdited && !post.isPending {
                             Text("(edited)")
-                                .font(.system(size: 10.5))
+                                .dmFont(size: 10.5)
                                 .foregroundStyle(palette.textTertiary)
                         }
                         if post.isPinned {
                             Image(systemName: "pin.fill")
-                                .font(.system(size: 9))
+                                .dmFont(size: 9)
                                 .foregroundStyle(palette.away)
                                 .help("Pinned")
                         }
@@ -100,9 +102,9 @@ struct MessageRow: View {
                     Button(action: onReply) {
                         HStack(spacing: 5) {
                             Image(systemName: "bubble.left.and.bubble.right.fill")
-                                .font(.system(size: 10))
+                                .dmFont(size: 10)
                             Text(post.replyCount == 1 ? "1 reply" : "\(post.replyCount) replies")
-                                .font(.system(size: 11.5, weight: .semibold))
+                                .dmFont(size: 11.5, weight: .semibold)
                         }
                         .foregroundStyle(palette.accent)
                         .padding(.horizontal, 9)
@@ -120,7 +122,7 @@ struct MessageRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 6)
-        .padding(.vertical, isGrouped ? 2.5 : 6)
+        .padding(.vertical, density == .compact ? (isGrouped ? 1.5 : 3.5) : (isGrouped ? 2.5 : 6))
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(hovering ? palette.hoverFill : Color.clear)
@@ -140,31 +142,41 @@ struct MessageRow: View {
     private var messageContent: some View {
         let dimmed = post.isPending && !isFailed
         if palette.messageStyle == .bubbles {
-            HStack(alignment: .bottom, spacing: 0) {
-                if isOwn { Spacer(minLength: 44) }
-                MarkdownMessageText(
-                    text: post.message,
-                    dimmed: dimmed,
-                    color: bubbleText,
-                    fillWidth: false
-                )
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(
-                    RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
-                        .fill(bubbleFill)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
-                        .strokeBorder(isOwn ? Color.clear : palette.border.opacity(0.5), lineWidth: 1)
-                )
-                .shadow(color: palette.shadow.opacity(0.35), radius: 1.5, y: 1)
-                if !isOwn { Spacer(minLength: 44) }
+            VStack(alignment: isOwn ? .trailing : .leading, spacing: 4) {
+                HStack(alignment: .bottom, spacing: 0) {
+                    if isOwn { Spacer(minLength: 44) }
+                    MarkdownMessageText(
+                        text: post.message,
+                        dimmed: dimmed,
+                        color: bubbleText,
+                        fillWidth: false
+                    )
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(
+                        RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
+                            .fill(bubbleFill)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: palette.bubbleCornerRadius, style: .continuous)
+                            .strokeBorder(isOwn ? Color.clear : palette.border.opacity(0.5), lineWidth: 1)
+                    )
+                    .shadow(color: palette.shadow.opacity(0.35), radius: 1.5, y: 1)
+                    if !isOwn { Spacer(minLength: 44) }
+                }
+                if showLinkPreviews, let url = LinkPreviewExtractor.firstURL(in: post.message) {
+                    LinkPreviewCard(url: url, alignTrailing: isOwn)
+                }
             }
             .padding(.top, 1)
             .padding(.bottom, 2)
         } else {
-            MarkdownMessageText(text: post.message, dimmed: dimmed, color: palette.textPrimary)
+            VStack(alignment: .leading, spacing: 4) {
+                MarkdownMessageText(text: post.message, dimmed: dimmed, color: palette.textPrimary)
+                if showLinkPreviews, let url = LinkPreviewExtractor.firstURL(in: post.message) {
+                    LinkPreviewCard(url: url)
+                }
+            }
         }
     }
 
@@ -200,15 +212,15 @@ struct MessageRow: View {
             ForEach(post.files) { file in
                 HStack(spacing: 8) {
                     Image(systemName: file.isImage ? "photo" : "doc")
-                        .font(.system(size: 12))
+                        .dmFont(size: 12)
                         .foregroundStyle(palette.textSecondary)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(file.name)
-                            .font(.system(size: 12.5, weight: .medium))
+                            .dmFont(size: 12.5, weight: .medium)
                             .lineLimit(1)
                         if !file.formattedSize.isEmpty {
                             Text(file.formattedSize)
-                                .font(.system(size: 10.5))
+                                .dmFont(size: 10.5)
                                 .foregroundStyle(palette.textSecondary)
                         }
                     }
@@ -241,9 +253,9 @@ struct MessageRow: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(EmojiCatalog.emoji(for: summary.emoji) ?? ":\(summary.emoji):")
-                            .font(.system(size: 13))
+                            .dmFont(size: 13)
                         Text("\(summary.userIds.count)")
-                            .font(.system(size: 11, weight: .semibold))
+                            .dmFont(size: 11, weight: .semibold)
                             .foregroundStyle(mine ? palette.accent : palette.textSecondary)
                     }
                     .padding(.horizontal, 7)
@@ -278,7 +290,7 @@ struct MessageRow: View {
                 }
             } label: {
                 Image(systemName: "face.smiling")
-                    .font(.system(size: 13))
+                    .dmFont(size: 13)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -293,7 +305,7 @@ struct MessageRow: View {
                 editText = post.message
                 DispatchQueue.main.async { editFocused = true }
             } label: {
-                Image(systemName: "pencil").font(.system(size: 13))
+                Image(systemName: "pencil").dmFont(size: 13)
             }
             .buttonStyle(.borderless)
             .help("Edit message")
@@ -305,13 +317,13 @@ struct MessageRow: View {
                 pasteboard.clearContents()
                 pasteboard.setString(post.message, forType: .string)
             } label: {
-                Image(systemName: "doc.on.doc").font(.system(size: 13))
+                Image(systemName: "doc.on.doc").dmFont(size: 13)
             }
             .buttonStyle(.borderless)
             .help("Copy text")
 
             Button(role: .destructive, action: onDelete) {
-                Image(systemName: "trash").font(.system(size: 13))
+                Image(systemName: "trash").dmFont(size: 13)
             }
             .buttonStyle(.borderless)
             .help("Delete message")
@@ -331,7 +343,7 @@ struct MessageRow: View {
 
     private func actionButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 13))
+            Image(systemName: symbol).dmFont(size: 13)
         }
         .buttonStyle(.borderless)
         .help(help)
@@ -373,16 +385,16 @@ struct MessageRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(authorName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .dmFont(size: 14, weight: .semibold)
                         .foregroundStyle(palette.textPrimary)
                     Text("Editing")
-                        .font(.system(size: 10.5, weight: .medium))
+                        .dmFont(size: 10.5, weight: .medium)
                         .foregroundStyle(palette.accent)
                 }
                 TextField("Message", text: $editText, axis: .vertical)
                     .textFieldStyle(.plain)
                     .foregroundStyle(palette.textPrimary)
-                    .font(.system(size: 13.5))
+                    .dmFont(size: 13.5)
                     .lineLimit(1...10)
                     .focused($editFocused)
                     .padding(.horizontal, 9)
@@ -417,7 +429,7 @@ struct MessageRow: View {
     private var systemRow: some View {
         HStack(spacing: 8) {
             Image(systemName: "info.circle")
-                .font(.system(size: 11))
+                .dmFont(size: 11)
             MarkdownMessageText(text: post.message, dimmed: true)
         }
         .font(.caption)
@@ -437,6 +449,8 @@ private struct ReactionSummary: Identifiable {
 /// Renders message markdown with emoji shortcodes expanded. Falls back to plain text if the
 /// markdown parser cannot handle the input.
 struct MarkdownMessageText: View {
+    @AppStorage(SettingsKeys.renderMarkdown) private var renderMarkdown = true
+    @AppStorage(SettingsKeys.expandEmoji) private var expandEmoji = true
     let text: String
     var dimmed: Bool = false
     var color: Color? = nil
@@ -450,11 +464,11 @@ struct MarkdownMessageText: View {
     }
 
     var body: some View {
-        let expanded = EmojiCatalog.replacingShortcodes(in: text)
-        let attributed = try? AttributedString(
+        let expanded = expandEmoji ? EmojiCatalog.replacingShortcodes(in: text) : text
+        let attributed = renderMarkdown ? (try? AttributedString(
             markdown: expanded,
             options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        )
+        )) : nil
         Group {
             if let attributed {
                 Text(attributed)
@@ -462,7 +476,7 @@ struct MarkdownMessageText: View {
                 Text(expanded)
             }
         }
-        .font(.system(size: 14))
+        .dmFont(size: 14)
         .foregroundStyle(resolvedColor)
         .lineSpacing(3)
         .fixedSize(horizontal: false, vertical: true)
@@ -474,5 +488,59 @@ struct MarkdownMessageText: View {
 private extension ChatStore {
     func user(forPost post: Post) -> Bool {
         post.userId != currentUserID && users[post.userId] != nil
+    }
+}
+
+
+// MARK: - Link previews
+
+enum LinkPreviewExtractor {
+    static func firstURL(in text: String) -> URL? {
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+            return nil
+        }
+        let range = NSRange(text.startIndex..., in: text)
+        return detector.firstMatch(in: text, options: [], range: range)?.url
+    }
+}
+
+struct LinkPreviewCard: View {
+    @Environment(\.palette) private var palette
+    let url: URL
+    var alignTrailing = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "link")
+                .dmFont(size: 11, weight: .semibold)
+                .foregroundStyle(palette.accent)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(url.host ?? url.absoluteString)
+                    .dmFont(size: 11.5, weight: .semibold)
+                    .foregroundStyle(palette.textPrimary)
+                    .lineLimit(1)
+                Text(url.absoluteString)
+                    .dmFont(size: 10.5)
+                    .foregroundStyle(palette.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Spacer(minLength: 4)
+            Button("Open") { NSWorkspace.shared.open(url) }
+                .buttonStyle(.link)
+                .dmFont(size: 11, weight: .medium)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        .frame(maxWidth: 340, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: max(6, palette.cornerRadius - 2), style: .continuous)
+                .fill(palette.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: max(6, palette.cornerRadius - 2), style: .continuous)
+                .strokeBorder(palette.border, lineWidth: 1)
+        )
+        .frame(maxWidth: .infinity, alignment: alignTrailing ? .trailing : .leading)
     }
 }

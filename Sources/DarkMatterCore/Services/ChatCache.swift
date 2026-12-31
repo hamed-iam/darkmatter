@@ -15,6 +15,11 @@ public struct CachedState: Codable, Sendable {
     public var selectedChannelID: String?
     public var lastChannelByTeam: [String: String]
     public var myStatus: PresenceStatus
+    public var notificationMode: NotificationMode?
+    public var notificationSoundEnabled: Bool
+    public var notificationShowPreview: Bool
+    public var notificationKeywords: [String]
+    public var notificationDesktopEnabled: Bool
     public var savedAt: Int64
 
     public init(
@@ -31,6 +36,11 @@ public struct CachedState: Codable, Sendable {
         selectedChannelID: String? = nil,
         lastChannelByTeam: [String: String] = [:],
         myStatus: PresenceStatus = .online,
+        notificationMode: NotificationMode? = nil,
+        notificationSoundEnabled: Bool = true,
+        notificationShowPreview: Bool = true,
+        notificationKeywords: [String] = [],
+        notificationDesktopEnabled: Bool = true,
         savedAt: Int64 = 0
     ) {
         self.teams = teams
@@ -46,7 +56,44 @@ public struct CachedState: Codable, Sendable {
         self.selectedChannelID = selectedChannelID
         self.lastChannelByTeam = lastChannelByTeam
         self.myStatus = myStatus
+        self.notificationMode = notificationMode
+        self.notificationSoundEnabled = notificationSoundEnabled
+        self.notificationShowPreview = notificationShowPreview
+        self.notificationKeywords = notificationKeywords
+        self.notificationDesktopEnabled = notificationDesktopEnabled
         self.savedAt = savedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case teams, channelsByTeam, membersByChannel, postsByChannel, hasMoreHistory
+        case users, statuses, preferences, drafts, selectedTeamID, selectedChannelID
+        case lastChannelByTeam, myStatus, savedAt
+        case notificationMode, notificationSoundEnabled, notificationShowPreview, notificationKeywords
+        case notificationDesktopEnabled
+    }
+
+    /// Backward-compatible decoding: notification preferences were added after the first cache format.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        teams = (try? c.decode([Team].self, forKey: .teams)) ?? []
+        channelsByTeam = (try? c.decode([String: [Channel]].self, forKey: .channelsByTeam)) ?? [:]
+        membersByChannel = (try? c.decode([String: ChannelMember].self, forKey: .membersByChannel)) ?? [:]
+        postsByChannel = (try? c.decode([String: [Post]].self, forKey: .postsByChannel)) ?? [:]
+        hasMoreHistory = (try? c.decode([String: Bool].self, forKey: .hasMoreHistory)) ?? [:]
+        users = (try? c.decode([String: User].self, forKey: .users)) ?? [:]
+        statuses = (try? c.decode([String: PresenceStatus].self, forKey: .statuses)) ?? [:]
+        preferences = (try? c.decode([Preference].self, forKey: .preferences)) ?? []
+        drafts = (try? c.decode([String: String].self, forKey: .drafts)) ?? [:]
+        selectedTeamID = try? c.decodeIfPresent(String.self, forKey: .selectedTeamID)
+        selectedChannelID = try? c.decodeIfPresent(String.self, forKey: .selectedChannelID)
+        lastChannelByTeam = (try? c.decode([String: String].self, forKey: .lastChannelByTeam)) ?? [:]
+        myStatus = (try? c.decode(PresenceStatus.self, forKey: .myStatus)) ?? .online
+        notificationMode = try? c.decodeIfPresent(NotificationMode.self, forKey: .notificationMode)
+        notificationSoundEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .notificationSoundEnabled)) ?? true
+        notificationShowPreview = (try? c.decodeIfPresent(Bool.self, forKey: .notificationShowPreview)) ?? true
+        notificationKeywords = (try? c.decode([String].self, forKey: .notificationKeywords)) ?? []
+        notificationDesktopEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .notificationDesktopEnabled)) ?? true
+        savedAt = (try? c.decode(Int64.self, forKey: .savedAt)) ?? 0
     }
 }
 

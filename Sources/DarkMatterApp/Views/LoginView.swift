@@ -48,7 +48,7 @@ struct LoginView: View {
             VStack(spacing: 24) {
                 VStack(spacing: 10) {
                     Image(systemName: "circle.hexagongrid.fill")
-                        .font(.system(size: 48, weight: .medium))
+                        .dmFont(size: 48, weight: .medium)
                         .foregroundStyle(palette.accent)
                         .frame(width: 80, height: 80)
                         .background(
@@ -61,7 +61,7 @@ struct LoginView: View {
                         )
                         .shadow(color: palette.shadow, radius: 16, y: 8)
                     Text("Dark Matter")
-                        .font(.system(size: 32, weight: .bold, design: palette.displayFontDesign))
+                        .dmFont(size: 32, weight: .bold, design: palette.displayFontDesign)
                         .foregroundStyle(palette.loginTitle)
                     Text("A fast, native Mattermost client")
                         .font(.callout)
@@ -175,7 +175,7 @@ private extension View {
     func loginFieldStyle(_ palette: ThemePalette) -> some View {
         self
             .textFieldStyle(.plain)
-            .font(.system(size: 13.5))
+            .dmFont(size: 13.5)
             .foregroundStyle(palette.loginTitle)
             .padding(.horizontal, 11)
             .padding(.vertical, 8)

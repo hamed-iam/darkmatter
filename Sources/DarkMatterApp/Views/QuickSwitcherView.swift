@@ -5,6 +5,8 @@ import SwiftUI
 struct QuickSwitcherView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @AppStorage(SettingsKeys.showChannelIcons) private var showChannelIcons = true
+    @AppStorage(SettingsKeys.showUnreadIndicators) private var showUnreadIndicators = true
     @Binding var isPresented: Bool
     @State private var query = ""
     @State private var hoveredChannelID: String?
@@ -32,16 +34,16 @@ struct QuickSwitcherView: View {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 16, weight: .medium))
+                        .dmFont(size: 16, weight: .medium)
                         .foregroundStyle(palette.accent)
                     TextField("Jump to a channel or conversation…", text: $query)
                         .textFieldStyle(.plain)
                         .foregroundStyle(palette.textPrimary)
-                        .font(.system(size: 17))
+                        .dmFont(size: 17)
                         .focused($focused)
                         .onSubmit { if let first = matches.first { open(first) } }
                     Text("esc")
-                        .font(.system(size: 10, weight: .medium))
+                        .dmFont(size: 10, weight: .medium)
                         .foregroundStyle(palette.textSecondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
@@ -98,24 +100,26 @@ struct QuickSwitcherView: View {
             open(channel)
         } label: {
             HStack(spacing: 10) {
-                ChannelIcon(channel: channel, currentUserID: store.currentUserID)
+                if showChannelIcons {
+                    ChannelIcon(channel: channel, currentUserID: store.currentUserID)
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(store.displayName(for: channel))
-                        .font(.system(size: 14, weight: .medium))
+                        .dmFont(size: 14, weight: .medium)
                         .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     if !channel.isDirectOrGroup && channel.purposeNonEmpty {
                         Text(MessageText.plainText(from: channel.purpose, maxLength: 80))
-                            .font(.system(size: 11))
+                            .dmFont(size: 11)
                             .foregroundStyle(palette.textSecondary)
                             .lineLimit(1)
                     }
                 }
                 Spacer()
                 Text(channel.kindLabel)
-                    .font(.system(size: 10.5))
+                    .dmFont(size: 10.5)
                     .foregroundStyle(palette.textTertiary)
-                if store.unreadCount(for: channel.id) > 0 {
+                if showUnreadIndicators && store.unreadCount(for: channel.id) > 0 {
                     UnreadBadge(count: store.mentionCount(for: channel.id) > 0 ? store.mentionCount(for: channel.id) : store.unreadCount(for: channel.id))
                 }
             }

@@ -330,3 +330,24 @@ final class FileChatCacheTests: XCTestCase {
         XCTAssertNil(twoAfterClearAll)
     }
 }
+
+
+final class NotificationKeywordPolicyTests: XCTestCase {
+    private func makeEvent(message: String) -> PostedEvent {
+        let post = Post(id: "p1", createAt: 1, userId: "u2", channelId: "c1", message: message)
+        return PostedEvent(post: post, channelId: "c1", teamId: "t1", senderName: "@bob", channelType: "O", channelName: "general", channelDisplayName: "General", mentions: [])
+    }
+
+    func testKeywordMatchesCaseInsensitively() {
+        let channel = Channel(id: "c1", teamId: "t1", type: .open, displayName: "General", name: "general")
+        let policy = NotificationPolicy(mode: .mentionsAndDirectMessages, isAppActive: false, selectedChannelID: nil, currentUserID: "u1", currentUsername: "alice", mutedChannelIDs: [], isDoNotDisturb: false, keywords: ["Deploy", "outage"])
+        XCTAssertEqual(policy.decision(for: makeEvent(message: "We need to DEPLOY now"), channel: channel), .notify(.keyword("Deploy")))
+        XCTAssertEqual(policy.decision(for: makeEvent(message: "Just chatting"), channel: channel), .suppress(.notMentioned))
+    }
+
+    func testKeywordStillSuppressedInDoNotDisturb() {
+        let channel = Channel(id: "c1", teamId: "t1", type: .open, displayName: "General", name: "general")
+        let policy = NotificationPolicy(mode: .mentionsAndDirectMessages, isAppActive: false, selectedChannelID: nil, currentUserID: "u1", currentUsername: "alice", mutedChannelIDs: [], isDoNotDisturb: true, keywords: ["deploy"])
+        XCTAssertEqual(policy.decision(for: makeEvent(message: "deploy time"), channel: channel), .suppress(.doNotDisturb))
+    }
+}

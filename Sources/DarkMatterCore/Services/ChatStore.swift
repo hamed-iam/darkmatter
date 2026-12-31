@@ -60,6 +60,30 @@ public final class ChatStore {
             scheduleCacheSave()
         }
     }
+    public var notificationSoundEnabled: Bool = true {
+        didSet {
+            guard oldValue != notificationSoundEnabled else { return }
+            scheduleCacheSave()
+        }
+    }
+    public var notificationShowPreview: Bool = true {
+        didSet {
+            guard oldValue != notificationShowPreview else { return }
+            scheduleCacheSave()
+        }
+    }
+    public var notificationKeywords: [String] = [] {
+        didSet {
+            guard oldValue != notificationKeywords else { return }
+            scheduleCacheSave()
+        }
+    }
+    public var notificationDesktopEnabled: Bool = true {
+        didSet {
+            guard oldValue != notificationDesktopEnabled else { return }
+            scheduleCacheSave()
+        }
+    }
 
     // MARK: - Dependencies (not observed)
 
@@ -100,6 +124,10 @@ public final class ChatStore {
         realtimePolicy: ReconnectPolicy = .default,
         realtimeSleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         notificationMode: NotificationMode = .mentionsAndDirectMessages,
+        notificationSoundEnabled: Bool = true,
+        notificationShowPreview: Bool = true,
+        notificationKeywords: [String] = [],
+        notificationDesktopEnabled: Bool = true,
         pageSize: Int = 60,
         enableRealtime: Bool = true
     ) {
@@ -111,6 +139,10 @@ public final class ChatStore {
         self.realtimePolicy = realtimePolicy
         self.realtimeSleep = realtimeSleep
         self.notificationMode = notificationMode
+        self.notificationSoundEnabled = notificationSoundEnabled
+        self.notificationShowPreview = notificationShowPreview
+        self.notificationKeywords = notificationKeywords
+        self.notificationDesktopEnabled = notificationDesktopEnabled
         self.pageSize = pageSize
         self.realtimeEnabled = enableRealtime
     }
@@ -229,7 +261,8 @@ public final class ChatStore {
             currentUserID: currentUserID ?? "",
             currentUsername: currentUsername ?? "",
             mutedChannelIDs: mutedChannelIDs,
-            isDoNotDisturb: myStatus == .dnd
+            isDoNotDisturb: myStatus == .dnd,
+            keywords: notificationKeywords
         )
     }
 
@@ -377,6 +410,11 @@ public final class ChatStore {
         selectedChannelID = cached.selectedChannelID
         lastChannelByTeam = cached.lastChannelByTeam
         myStatus = cached.myStatus
+        if let mode = cached.notificationMode { notificationMode = mode }
+        notificationSoundEnabled = cached.notificationSoundEnabled
+        notificationShowPreview = cached.notificationShowPreview
+        notificationKeywords = cached.notificationKeywords
+        notificationDesktopEnabled = cached.notificationDesktopEnabled
     }
 
     // MARK: - Refresh / bootstrap
@@ -1323,7 +1361,7 @@ public final class ChatStore {
         let channel = channel(id: channelId)
         let policy = notificationPolicySnapshot()
         let decision = policy.decision(for: event, channel: channel, threadRootAuthorID: rootAuthorID)
-        guard decision.shouldNotify else { return }
+        guard decision.shouldNotify, notificationDesktopEnabled else { return }
         let notification = makeNotification(for: event, post: post, channel: channel, reason: decision.reason)
         await notifications.deliver(notification)
     }
@@ -1336,8 +1374,13 @@ public final class ChatStore {
     ) -> LocalNotification {
         let sender = users[post.userId].map { $0.displayName.isEmpty ? $0.username : $0.displayName }
             ?? (event.senderName.isEmpty ? "Someone" : event.senderName)
-        var text = MessageText.plainText(from: post.message, maxLength: 180)
-        if text.isEmpty {
+        var text: String
+        if notificationShowPreview {
+            text = MessageText.plainText(from: post.message, maxLength: 180)
+            if text.isEmpty {
+                text = post.files.isEmpty ? "New message" : "Sent an attachment"
+            }
+        } else {
             text = post.files.isEmpty ? "New message" : "Sent an attachment"
         }
         let isDirect = channel?.isDirect ?? (event.channelType == ChannelType.direct.rawValue)
@@ -1365,7 +1408,8 @@ public final class ChatStore {
             title: title,
             body: text,
             reason: reason,
-            createdAt: post.createAt
+            createdAt: post.createAt,
+            playsSound: notificationSoundEnabled
         )
     }
 
@@ -1442,6 +1486,74 @@ public final class ChatStore {
         }
     }
 
+    // MARK: - Profile, avatar, sessions & local cache
+
+    @ObservationIgnored private var avatarCache: [String: Data] = [:]
+
+    /// Saves editable profile fields to the server and updates the local user model.
+    public func updateProfile(fields: [String: String]) async throws -> User {
+        guard let api, let currentUser else { throw MattermostError.notAuthenticated }
+        let updated = try await api.updateUserProfile(userId: currentUser.id, fields: fields)
+        self.currentUser = updated
+        users[updated.id] = updated
+        scheduleCacheSave()
+        return updated
+    }
+
+    public func uploadAvatar(_ data: Data, filename: String = "avatar.png", mimeType: String = "image/png") async throws {
+        guard let api, let currentUserID else { throw MattermostError.notAuthenticated }
+        try await api.uploadUserAvatar(userId: currentUserID, imageData: data, filename: filename, mimeType: mimeType)
+        avatarCache[currentUserID] = data
+    }
+
+    public func resetAvatar() async throws {
+        guard let api, let currentUserID else { throw MattermostError.notAuthenticated }
+        try await api.deleteUserAvatar(userId: currentUserID)
+        avatarCache.removeValue(forKey: currentUserID)
+    }
+
+    /// Returns cached avatar bytes, fetching from the server on demand when `refresh` is false.
+    public func avatarData(for userId: String, refresh: Bool = false) async -> Data? {
+        if !refresh, let cached = avatarCache[userId] { return cached }
+        guard let api else { return avatarCache[userId] }
+        if let data = try? await api.getUserAvatar(userId: userId), !data.isEmpty {
+            avatarCache[userId] = data
+            return data
+        }
+        return refresh ? nil : avatarCache[userId]
+    }
+
+    public func loadSessions() async throws -> [UserSession] {
+        guard let api, let currentUserID else { return [] }
+        let sessions = try await api.getUserSessions(userId: currentUserID)
+        return sessions.sorted { $0.lastActivityAt > $1.lastActivityAt }
+    }
+
+    public func revokeSession(_ sessionId: String) async throws {
+        guard let api, let currentUserID else { throw MattermostError.notAuthenticated }
+        try await api.revokeUserSession(userId: currentUserID, sessionId: sessionId)
+    }
+
+    public func revokeAllSessions() async throws {
+        guard let api, let currentUserID else { throw MattermostError.notAuthenticated }
+        try await api.revokeAllUserSessions(userId: currentUserID)
+    }
+
+    /// Clears the cached workspace snapshot for the signed-in account (offline data).
+    public func clearCachedData() async {
+        guard let cacheKey else { return }
+        await cache.clear(key: cacheKey)
+    }
+
+    /// Clears cached offline snapshots for every account stored on this Mac.
+    public func clearAllCachedData() async {
+        if let fileCache = cache as? FileChatCache {
+            await fileCache.clearAll()
+        } else if let cacheKey {
+            await cache.clear(key: cacheKey)
+        }
+    }
+
     /// Immediately writes the current snapshot to the cache. Safe to call on app termination.
     public func persistCache() async {
         guard let cacheKey else { return }
@@ -1464,6 +1576,11 @@ public final class ChatStore {
             selectedChannelID: selectedChannelID,
             lastChannelByTeam: lastChannelByTeam,
             myStatus: myStatus,
+            notificationMode: notificationMode,
+            notificationSoundEnabled: notificationSoundEnabled,
+            notificationShowPreview: notificationShowPreview,
+            notificationKeywords: notificationKeywords,
+            notificationDesktopEnabled: notificationDesktopEnabled,
             savedAt: Time.milliseconds(Date())
         )
     }

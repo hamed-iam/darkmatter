@@ -55,7 +55,7 @@ struct RootView: View {
     private func failureView(_ message: String) -> some View {
         VStack(spacing: 16) {
             Image(systemName: "wifi.exclamationmark")
-                .font(.system(size: 42))
+                .dmFont(size: 42)
                 .foregroundStyle(palette.away)
             Text("Couldn’t reach the server")
                 .font(.title3.weight(.semibold))

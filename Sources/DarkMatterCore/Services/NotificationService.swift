@@ -10,6 +10,7 @@ public struct LocalNotification: Sendable, Equatable, Identifiable {
     public var body: String
     public var reason: NotificationDecision.Reason?
     public var createdAt: Int64
+    public var playsSound: Bool
 
     public init(
         id: String,
@@ -19,7 +20,8 @@ public struct LocalNotification: Sendable, Equatable, Identifiable {
         title: String,
         body: String,
         reason: NotificationDecision.Reason? = nil,
-        createdAt: Int64 = 0
+        createdAt: Int64 = 0,
+        playsSound: Bool = true
     ) {
         self.id = id
         self.postId = postId
@@ -29,6 +31,7 @@ public struct LocalNotification: Sendable, Equatable, Identifiable {
         self.body = body
         self.reason = reason
         self.createdAt = createdAt
+        self.playsSound = playsSound
     }
 }
 

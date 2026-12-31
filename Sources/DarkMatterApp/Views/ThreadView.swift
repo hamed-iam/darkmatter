@@ -61,14 +61,14 @@ struct ThreadView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Image(systemName: "bubble.left.and.bubble.right.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .dmFont(size: 12, weight: .semibold)
                 .foregroundStyle(palette.accent)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Thread")
-                    .font(.system(size: 14, weight: .bold))
+                    .dmFont(size: 14, weight: .bold)
                     .foregroundStyle(palette.textPrimary)
                 Text(channel.isDirectOrGroup ? store.displayName(for: channel) : "#\(channel.name)")
-                    .font(.system(size: 11))
+                    .dmFont(size: 11)
                     .foregroundStyle(palette.textSecondary)
             }
             Spacer()
@@ -76,7 +76,7 @@ struct ThreadView: View {
                 store.closeThread()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .dmFont(size: 11, weight: .bold)
                     .foregroundStyle(palette.textSecondary)
                     .frame(width: 24, height: 24)
                     .background(Circle().fill(palette.hoverFill))
