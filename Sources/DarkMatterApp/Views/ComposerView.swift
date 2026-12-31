@@ -23,6 +23,7 @@ struct ComposerView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
     @Environment(\.dmFontScale) private var fontScale
+    @EnvironmentObject private var aiSettings: AISettingsStore
 
     let channelId: String
     let rootId: String
@@ -44,6 +45,7 @@ struct ComposerView: View {
     @State private var priority: MessagePriority = .standard
     @State private var isDropTargeted = false
     @State private var showFileImporter = false
+    @State private var showAIAssistant = false
     @State private var attachmentError: String?
 
     private var hasSendableText: Bool {
@@ -297,6 +299,16 @@ struct ComposerView: View {
                     ToolbarIconButton(symbol: showPreview ? "eye.slash" : "eye", help: showPreview ? "Hide preview" : "Show Markdown preview") {
                         showPreview.toggle()
                     }
+                    if aiSettings.composerAssistantEnabled && aiSettings.hasAnyReadyProvider {
+                        ToolbarIconButton(symbol: "sparkles", help: "AI writing assistant") {
+                            showAIAssistant = true
+                        }
+                        .popover(isPresented: $showAIAssistant, arrowEdge: .top) {
+                            AIWritingAssistantView(sourceText: text) { suggestion in
+                                applyAISuggestion(suggestion)
+                            }
+                        }
+                    }
                 }
                 .padding(.vertical, 1)
             }
@@ -404,6 +416,14 @@ struct ComposerView: View {
         if key == "k", flags == [.command, .shift] { insertLink(); return true }
         if key == "1", flags == [.command, .option] { applyFormat(.heading); return true }
         return false
+    }
+
+    private func applyAISuggestion(_ suggestion: String) {
+        text = suggestion
+        selection = NSRange(location: suggestion.utf16.count, length: 0)
+        focusToken += 1
+        store.setDraft(suggestion, for: draftKey)
+        attachmentError = nil
     }
 
     private func clippedSelection() -> NSRange {

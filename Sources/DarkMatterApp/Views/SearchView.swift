@@ -5,6 +5,7 @@ struct SearchView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var aiBots: AIBotStore
     @AppStorage(SettingsKeys.searchPreviews) private var showSearchPreviews = true
     @State private var terms = ""
     @State private var hoveredPostID: String?
@@ -146,6 +147,7 @@ struct SearchView: View {
     private func open(_ post: Post) {
         dismiss()
         Task {
+            aiBots.selectedBotID = nil
             await store.selectChannel(post.channelId)
             if post.isReply {
                 await store.openThread(rootId: post.rootId)

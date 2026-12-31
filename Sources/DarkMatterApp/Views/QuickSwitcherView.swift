@@ -8,6 +8,7 @@ import SwiftUI
 struct QuickSwitcherView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var aiBots: AIBotStore
     @AppStorage(SettingsKeys.showChannelIcons) private var showChannelIcons = true
     @AppStorage(SettingsKeys.showUnreadIndicators) private var showUnreadIndicators = true
     @Binding var isPresented: Bool
@@ -389,6 +390,7 @@ struct QuickSwitcherView: View {
     private func openChannel(_ channel: Channel) {
         removeKeyMonitor()
         isPresented = false
+        aiBots.selectedBotID = nil
         Task { await store.selectChannel(channel.id) }
     }
 
@@ -404,6 +406,7 @@ struct QuickSwitcherView: View {
                 }
                 removeKeyMonitor()
                 isPresented = false
+                aiBots.selectedBotID = nil
                 await store.selectChannel(channel.id)
                 store.requestComposerFocus(channelId: channel.id)
                 NotificationCenter.default.post(name: .dmFocusComposer, object: channel.id)

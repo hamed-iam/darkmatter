@@ -4,6 +4,8 @@ import SwiftUI
 
 struct MessageRow: View {
     @Environment(ChatStore.self) private var store
+    @EnvironmentObject private var aiSettings: AISettingsStore
+    @EnvironmentObject private var aiBots: AIBotStore
     @Environment(\.palette) private var palette
     @Environment(\.dmDensity) private var density
     @AppStorage(SettingsKeys.linkPreviews) private var showLinkPreviews = true
@@ -16,6 +18,7 @@ struct MessageRow: View {
     @State private var hovering = false
     @State private var isEditing = false
     @State private var editText = ""
+    @State private var aiRequest: AIMessageRequest?
     @FocusState private var editFocused: Bool
 
     private var authorName: String { store.displayName(for: post.userId) }
@@ -34,6 +37,9 @@ struct MessageRow: View {
             } else {
                 normalRow
             }
+        }
+        .sheet(item: $aiRequest) { request in
+            AIMessageResultView(request: request)
         }
     }
 
@@ -305,6 +311,20 @@ struct MessageRow: View {
 
     private var hoverActions: some View {
         HStack(spacing: 1) {
+            if showAIActions {
+                Menu {
+                    aiMenuContents
+                } label: {
+                    Image(systemName: "sparkles")
+                        .dmFont(size: 13)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("AI actions")
+                .accessibilityLabel("AI actions")
+            }
+
             Menu {
                 ForEach(EmojiCatalog.quickReactions, id: \.self) { emoji in
                     Button {
@@ -399,6 +419,73 @@ struct MessageRow: View {
                 }
                 Button("Delete Message", role: .destructive, action: onDelete)
             }
+            if showAIActions {
+                Divider()
+                aiMenuContents
+            }
+        }
+    }
+
+    // MARK: - AI actions
+
+    private var enabledMessageActions: [AIMessageAction] {
+        AIMessageAction.allCases.filter { aiSettings.isMessageActionEnabled($0) }
+    }
+
+    private var availableAIBots: [AIBot] {
+        aiBots.availableBots(using: aiSettings)
+    }
+
+    private var showAIActions: Bool {
+        guard aiSettings.messageActionsEnabled, aiSettings.hasAnyReadyProvider else { return false }
+        return !enabledMessageActions.isEmpty || !availableAIBots.isEmpty
+    }
+
+    @ViewBuilder
+    private var aiMenuContents: some View {
+        ForEach(enabledMessageActions) { action in
+            Button {
+                presentAI(action)
+            } label: {
+                Label(action.title, systemImage: action.symbolName)
+            }
+        }
+        if !availableAIBots.isEmpty {
+            if !enabledMessageActions.isEmpty { Divider() }
+            ForEach(availableAIBots) { bot in
+                Button {
+                    shareWithBot(bot)
+                } label: {
+                    Label("Send to \(bot.displayName)", systemImage: "paperplane")
+                }
+            }
+        }
+    }
+
+    private func conversationContext() -> [String] {
+        let posts = store.posts(for: channel.id)
+            .filter { !$0.isSystemMessage && !$0.message.isEmpty }
+            .suffix(12)
+        return posts.map { post in
+            "\(store.displayName(for: post.userId)): \(post.message)"
+        }
+    }
+
+    private func presentAI(_ action: AIMessageAction) {
+        aiRequest = AIMessageRequest(
+            action: action,
+            messageText: post.message,
+            author: authorName,
+            channelName: channel.displayName,
+            conversation: conversationContext()
+        )
+    }
+
+    private func shareWithBot(_ bot: AIBot) {
+        let content = post.message
+        let context = conversationContext()
+        Task {
+            await aiBots.shareMessage(content, with: bot.id, settings: aiSettings, context: context)
         }
     }
 

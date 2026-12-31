@@ -29,6 +29,9 @@ struct DarkMatterApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: ChatStore
     @StateObject private var updates = UpdateManager()
+    @StateObject private var aiSettings = AISettingsStore()
+    @StateObject private var aiBots = AIBotStore()
+    @StateObject private var integrations = IntegrationsStore()
 
     init() {
         AppearanceStorage.migrateIfNeeded()
@@ -46,6 +49,9 @@ struct DarkMatterApp: App {
                 RootView()
                     .environment(store)
                     .environmentObject(updates)
+                    .environmentObject(aiSettings)
+                    .environmentObject(aiBots)
+                    .environmentObject(integrations)
                     .task {
                         await store.start()
                     }
@@ -89,6 +95,9 @@ struct DarkMatterApp: App {
                 SettingsView()
                     .environment(store)
                     .environmentObject(updates)
+                    .environmentObject(aiSettings)
+                    .environmentObject(aiBots)
+                    .environmentObject(integrations)
             }
         }
     }

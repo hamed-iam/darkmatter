@@ -3,6 +3,8 @@ import SwiftUI
 
 struct SidebarView: View {
     @Environment(ChatStore.self) private var store
+    @EnvironmentObject private var aiSettings: AISettingsStore
+    @EnvironmentObject private var aiBots: AIBotStore
     @Environment(\.palette) private var palette
     @Environment(\.dmDensity) private var density
     @AppStorage(SettingsKeys.showFavorites) private var showFavorites = true
@@ -17,6 +19,8 @@ struct SidebarView: View {
     @State private var searchHovering = false
     @State private var showProfileMenu = false
     @State private var showTeamMenu = false
+    @State private var showBotEditor = false
+    @State private var editingBot: AIBot?
 
     private var teamID: String { store.selectedTeamID ?? "" }
 
@@ -60,6 +64,9 @@ struct SidebarView: View {
             separator
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
+                    if aiSettings.hasAnyReadyProvider {
+                        botsSection
+                    }
                     if showFavorites && !favorites.isEmpty {
                         sectionHeader("Favorites", symbol: "star.fill")
                         ForEach(favorites) { channelRow($0) }
@@ -88,6 +95,110 @@ struct SidebarView: View {
             footer
         }
         .background(palette.sidebarBackground)
+        .sheet(item: $editingBot) { bot in
+            BotEditorView(bot: bot)
+                .environmentObject(aiBots)
+                .environmentObject(aiSettings)
+        }
+        .sheet(isPresented: $showBotEditor) {
+            BotEditorView()
+                .environmentObject(aiBots)
+                .environmentObject(aiSettings)
+        }
+    }
+
+    // MARK: - Bots
+
+    private var availableBots: [AIBot] {
+        aiBots.availableBots(using: aiSettings)
+    }
+
+    private var botsSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .dmFont(size: 9, weight: .bold)
+                    .foregroundStyle(palette.accent.opacity(0.9))
+                Text("BOTS")
+                    .dmFont(size: 10.5, weight: .bold)
+                    .tracking(0.6)
+                    .foregroundStyle(palette.textSecondary)
+                if !availableBots.isEmpty {
+                    Text("\(availableBots.count)")
+                        .dmFont(size: 9.5, weight: .semibold)
+                        .foregroundStyle(palette.textTertiary)
+                }
+                Spacer(minLength: 4)
+                Button {
+                    showBotEditor = true
+                } label: {
+                    Image(systemName: "plus")
+                        .dmFont(size: 10, weight: .semibold)
+                        .foregroundStyle(palette.textSecondary)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(palette.hoverFill))
+                }
+                .buttonStyle(.plain)
+                .help("Create AI bot")
+                .accessibilityLabel("Create AI bot")
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 2)
+
+            if availableBots.isEmpty {
+                emptyHint("No bots enabled")
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(availableBots) { bot in
+                            botButton(bot)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                }
+            }
+        }
+        .padding(.bottom, 4)
+        .contextMenu {
+            Button("Create Bot…") { showBotEditor = true }
+        }
+    }
+
+    private func botButton(_ bot: AIBot) -> some View {
+        let selected = aiBots.selectedBotID == bot.id
+        return Button {
+            aiBots.selectedBotID = bot.id
+        } label: {
+            VStack(spacing: 3) {
+                BotAvatarView(bot: bot, size: 34, isAvailable: aiBots.isAvailable(bot, settings: aiSettings))
+                    .overlay(
+                        Circle().strokeBorder(selected ? palette.accent : Color.clear, lineWidth: 2)
+                    )
+                    .padding(2)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(selected ? palette.accent.opacity(0.35) : Color.clear, lineWidth: 1)
+                            .padding(-1)
+                    )
+                Text(bot.name)
+                    .dmFont(size: 9.5, weight: selected ? .semibold : .medium)
+                    .foregroundStyle(selected ? palette.textPrimary : palette.textSecondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: 52)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("\(bot.displayName) — \(aiBots.isAvailable(bot, settings: aiSettings) ? "Available" : "Unavailable")")
+        .accessibilityLabel("Chat with \(bot.displayName)")
+        .contextMenu {
+            Button("Edit \(bot.displayName)…") { editingBot = bot }
+            if !aiBots.conversation(for: bot.id).isEmpty {
+                Button("Clear Conversation") { aiBots.clearConversation(for: bot.id) }
+            }
+        }
     }
 
     private var separator: some View {
@@ -449,13 +560,14 @@ private struct ConnectionIndicator: View {
 private struct SidebarChannelRow: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var aiBots: AIBotStore
     @Environment(\.dmDensity) private var density
     @AppStorage(SettingsKeys.showChannelIcons) private var showChannelIcons = true
     @AppStorage(SettingsKeys.showUnreadIndicators) private var showUnreadIndicators = true
     let channel: Channel
     @State private var hovering = false
 
-    private var isSelected: Bool { store.selectedChannelID == channel.id }
+    private var isSelected: Bool { aiBots.selectedBotID == nil && store.selectedChannelID == channel.id }
     private var unread: Int { store.unreadCount(for: channel.id) }
     private var mentions: Int { store.mentionCount(for: channel.id) }
     private var name: String { store.displayName(for: channel) }
@@ -463,6 +575,7 @@ private struct SidebarChannelRow: View {
 
     var body: some View {
         Button {
+            aiBots.selectedBotID = nil
             Task { await store.selectChannel(channel.id) }
         } label: {
             HStack(spacing: 8) {

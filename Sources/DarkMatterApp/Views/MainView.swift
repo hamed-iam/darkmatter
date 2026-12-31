@@ -4,6 +4,7 @@ import SwiftUI
 struct MainView: View {
     @Environment(ChatStore.self) private var store
     @Environment(\.palette) private var palette
+    @EnvironmentObject private var aiBots: AIBotStore
     @State private var showSearch = false
     @State private var showQuickSwitcher = false
     @State private var showSettings = false
@@ -22,7 +23,9 @@ struct MainView: View {
                 .fill(palette.border)
                 .frame(width: 1)
 
-            if let channel = store.selectedChannel {
+            if let botID = aiBots.selectedBotID, aiBots.bot(id: botID) != nil {
+                AIBotConversationView(botID: botID)
+            } else if let channel = store.selectedChannel {
                 if let rootID = store.threadRootID, !store.threadPosts.isEmpty || store.posts(for: channel.id).contains(where: { $0.id == rootID }) {
                     HStack(spacing: 0) {
                         ChatView(channel: channel)
@@ -40,6 +43,9 @@ struct MainView: View {
             }
         }
         .background(palette.chatBackground)
+        .onChange(of: store.selectedChannelID) { _, newValue in
+            if newValue != nil { aiBots.selectedBotID = nil }
+        }
         .sheet(isPresented: $showSearch) {
             SearchView()
                 .environment(store)
