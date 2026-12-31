@@ -1269,6 +1269,9 @@ struct AboutSettingsView: View {
                         .controlSize(.small)
                     }
                     SettingsBadge(text: "Current: v\(AppInfo.version)")
+                    if updates.isHomebrewManaged {
+                        SettingsBadge(text: "Homebrew")
+                    }
                     Spacer(minLength: 0)
                 }
                 if let release = updates.availableRelease {
@@ -1304,11 +1307,28 @@ struct AboutSettingsView: View {
                                 Button("Retry") { updates.retry() }
                                     .controlSize(.small)
                             default:
-                                Button("Download & Install") { updates.downloadButtonTapped() }
-                                    .controlSize(.small)
-                                    .disabled(!updates.canDownload)
-                                Button("Skip") { updates.skipCurrentVersion() }
-                                    .controlSize(.mini)
+                                if updates.isHomebrewManaged {
+                                    HStack(spacing: 6) {
+                                        Text(updates.homebrewUpgradeCommand)
+                                            .dmFont(size: 11, weight: .medium, design: .monospaced)
+                                            .foregroundStyle(palette.textPrimary)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(palette.surface))
+                                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(palette.border, lineWidth: 1))
+                                            .textSelection(.enabled)
+                                        Button(updates.copiedHomebrewCommand ? "Copied" : "Copy Command") { updates.copyHomebrewUpgradeCommand() }
+                                            .controlSize(.small)
+                                    }
+                                    Button("Skip") { updates.skipCurrentVersion() }
+                                        .controlSize(.mini)
+                                } else {
+                                    Button("Download & Install") { updates.downloadButtonTapped() }
+                                            .controlSize(.small)
+                                            .disabled(!updates.canDownload)
+                                    Button("Skip") { updates.skipCurrentVersion() }
+                                            .controlSize(.mini)
+                                }
                             }
                         }
                     }
@@ -1325,7 +1345,11 @@ struct AboutSettingsView: View {
                 } else if case .upToDate = updates.phase {
                     SettingsNotice(text: "You're running the latest version of Dark Matter.")
                 }
-                SettingsNotice(text: "Dark Matter checks GitHub Releases periodically. Updates download and install in-app; after restart, the What's New changelog opens automatically.")
+                if updates.isHomebrewManaged {
+                    SettingsNotice(text: "This copy is managed by Homebrew. Run brew upgrade --cask dark-matter in Terminal, then restart Dark Matter. The What's New changelog opens automatically.")
+                } else {
+                    SettingsNotice(text: "Dark Matter checks GitHub Releases periodically. Updates download and install in-app; after restart, the What's New changelog opens automatically.")
+                }
             }
 
             SettingsCard(

@@ -31,6 +31,26 @@ jobs:
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      - name: Verify signing and notarization secrets
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in MACOS_CERTIFICATE_P12_BASE64 MACOS_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD MACOS_SIGN_IDENTITY APPLE_ID APPLE_TEAM_ID APPLE_APP_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Signed and notarized releases require these repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "Signing and notarization secrets are configured."
       - name: Import Developer ID certificate
         if: env.MACOS_CERTIFICATE_P12_BASE64 != ''
         run: |
@@ -53,6 +73,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ github.run_number }}
+          REQUIRE_SIGNED_AND_NOTARIZED: "1"
         run: scripts/package-macos.sh
 
       - uses: actions/upload-artifact@v4
@@ -160,3 +181,50 @@ jobs:
             --title "Dark Matter $GITHUB_REF_NAME" \
             --generate-notes \
             --verify-tag
+
+  homebrew:
+    name: Update Homebrew Cask
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: release-macos
+          path: artifacts
+
+      - name: Update Homebrew tap
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAP_REPOSITORY: hamed-iam/homebrew-tap
+        run: |
+          set -euo pipefail
+          if [ -z "${HOMEBREW_TAP_TOKEN:-}" ]; then
+            echo "::error::Configure the HOMEBREW_TAP_TOKEN repository secret with write access to ${TAP_REPOSITORY}."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          CHECKSUM_FILE="artifacts/DarkMatter-${VERSION}-macOS.sha256"
+          test -f "${CHECKSUM_FILE}"
+          SHA256="$(awk '$2 ~ /DarkMatter-.*-macOS\.dmg$/ {print $1}' "${CHECKSUM_FILE}" | head -n 1)"
+          if ! [[ "${SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Could not read DMG SHA256 from ${CHECKSUM_FILE}"
+            exit 1
+          fi
+          rm -rf tap
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" tap
+          scripts/update-homebrew-cask.sh "${VERSION}" "${SHA256}" tap
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- Casks/dark-matter.rb; then
+            echo "Cask is already up to date."
+            exit 0
+          fi
+          git add Casks/dark-matter.rb
+          git commit -m "Update dark-matter to ${VERSION}"
+          git push origin HEAD

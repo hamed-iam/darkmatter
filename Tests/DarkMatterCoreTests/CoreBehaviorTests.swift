@@ -374,3 +374,34 @@ final class UpdateCheckTests: XCTestCase {
         XCTAssertFalse(UpdateChecker.isUpdate(release, newerThan: "0.6.0"))
     }
 }
+
+
+final class InstallationChannelTests: XCTestCase {
+    func testStandaloneWhenNoCaskroomMetadata() {
+        XCTAssertEqual(
+            InstallationChannelDetector.detect(bundlePath: "/Applications/Dark Matter.app", caskroomDirectories: ["/nonexistent/dm-caskroom"]),
+            .standalone
+        )
+    }
+
+    func testHomebrewWhenResolvedPathContainsCaskroom() {
+        XCTAssertEqual(
+            InstallationChannelDetector.detect(
+                bundlePath: "/Applications/Dark Matter.app",
+                resolvedBundlePath: "/opt/homebrew/Caskroom/dark-matter/0.7.0/Dark Matter.app",
+                caskroomDirectories: []
+            ),
+            .homebrew
+        )
+    }
+
+    func testHomebrewWhenCaskroomDirectoryExists() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("dm-caskroom-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        XCTAssertEqual(
+            InstallationChannelDetector.detect(bundlePath: "/Applications/Dark Matter.app", caskroomDirectories: [directory.path]),
+            .homebrew
+        )
+    }
+}

@@ -1,0 +1,26 @@
+cask "dark-matter" do
+  version "__VERSION__"
+  sha256 "__SHA256__"
+
+  url "https://github.com/hamed-iam/darkmatter/releases/download/v#{version}/DarkMatter-#{version}-macOS.dmg",
+      verified: "github.com/hamed-iam/darkmatter/"
+  name "Dark Matter"
+  desc "Fast, native Mattermost desktop client"
+  homepage "https://github.com/hamed-iam/darkmatter"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  depends_on macos: ">= :sonoma"
+
+  app "Dark Matter.app"
+
+  zap trash: [
+    "~/Library/Application Support/DarkMatter",
+    "~/Library/Caches/com.darkmatter.app",
+    "~/Library/Preferences/com.darkmatter.app.plist",
+    "~/Library/Saved Application State/com.darkmatter.app.savedState",
+  ]
+end

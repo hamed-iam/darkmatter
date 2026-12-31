@@ -37,6 +37,22 @@ final class UpdateManager: NSObject, ObservableObject {
         static let feedOverride = "dm.update.feedURL"
     }
 
+
+    let installationChannel: InstallationChannel
+
+    var isHomebrewManaged: Bool { installationChannel == .homebrew }
+    static let homebrewCaskToken = "dark-matter"
+    var homebrewUpgradeCommand: String { "brew upgrade --cask \(Self.homebrewCaskToken)" }
+    @Published private(set) var copiedHomebrewCommand = false
+
+    init(installationChannel: InstallationChannel? = nil) {
+        self.installationChannel = installationChannel ?? InstallationChannelDetector.detect(
+            bundlePath: Bundle.main.bundleURL.path,
+            resolvedBundlePath: Bundle.main.bundleURL.resolvingSymlinksInPath().path
+        )
+        super.init()
+    }
+
     private let defaults = UserDefaults.standard
     private let checkInterval: TimeInterval = 6 * 60 * 60
     private var started = false
@@ -139,6 +155,9 @@ final class UpdateManager: NSObject, ObservableObject {
             if UpdateChecker.isUpdate(release, newerThan: AppInfo.version) {
                 availableRelease = release
                 phase = .available
+                if isHomebrewManaged, let data = try? JSONEncoder().encode(release) {
+                    defaults.set(data, forKey: Keys.pendingChangelog)
+                }
                 if manual {
                     defaults.set(release.version, forKey: Keys.lastNotified)
                     showUpdateBanner = true
@@ -159,6 +178,16 @@ final class UpdateManager: NSObject, ObservableObject {
         }
     }
 
+    func copyHomebrewUpgradeCommand() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(homebrewUpgradeCommand, forType: .string)
+        copiedHomebrewCommand = true
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            self?.copiedHomebrewCommand = false
+        }
+    }
+
     func dismissBanner() {
         showUpdateBanner = false
     }
@@ -171,6 +200,14 @@ final class UpdateManager: NSObject, ObservableObject {
     }
 
     func downloadButtonTapped() {
+        if isHomebrewManaged {
+            if availableRelease != nil {
+                copyHomebrewUpgradeCommand()
+            } else {
+                Task { await checkForUpdates(manual: true) }
+            }
+            return
+        }
         if let release = availableRelease {
             Task { await startDownload(release) }
         } else {
@@ -179,6 +216,14 @@ final class UpdateManager: NSObject, ObservableObject {
     }
 
     func retry() {
+        if isHomebrewManaged {
+            if availableRelease != nil {
+                copyHomebrewUpgradeCommand()
+            } else {
+                Task { await checkForUpdates(manual: true) }
+            }
+            return
+        }
         if let release = availableRelease {
             Task { await startDownload(release) }
         } else {
@@ -195,6 +240,10 @@ final class UpdateManager: NSObject, ObservableObject {
     // MARK: - Download & install
 
     private func startDownload(_ release: UpdateRelease) async {
+        if isHomebrewManaged {
+            fail("This copy is managed by Homebrew. Update with `\(homebrewUpgradeCommand)`.")
+            return
+        }
         guard let asset = release.macZipAsset else {
             fail("This release doesn’t include a macOS download.")
             return

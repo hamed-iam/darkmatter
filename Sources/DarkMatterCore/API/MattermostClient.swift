@@ -451,7 +451,7 @@ public actor MattermostClient {
 }
 
 public enum AppInfo {
-    public static let version = "0.6.0"
+    public static let version = "0.7.0"
     public static let build = "1"
 
     public static var platformName: String {
