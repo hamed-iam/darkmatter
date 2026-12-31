@@ -165,6 +165,11 @@ struct MessageRow: View {
                     .offset(y: -10)
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard !post.isPending else { return }
+            onReply()
+        }
         .onHover { hovering = $0 }
         .contextMenu { contextMenuItems }
     }
@@ -330,7 +335,7 @@ struct MessageRow: View {
                     Button {
                         Task { await store.toggleReaction(postId: post.id, emojiName: emoji) }
                     } label: {
-                        Text("\(EmojiCatalog.emoji(for: emoji) ?? "") \(EmojiCatalog.displayName(for: emoji))")
+                        Text(EmojiCatalog.emoji(for: emoji) ?? ":\(emoji):")
                     }
                 }
             } label: {
