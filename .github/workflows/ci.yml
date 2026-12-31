@@ -17,7 +17,7 @@ jobs:
     # Release builds still target macOS 26 arm64.
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Toolchain
         run: swift --version
@@ -44,7 +44,7 @@ jobs:
           sleep 3
           kill "$PID" 2>/dev/null || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: darkmatter-macos
           path: |
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: swift:6.0-noble
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Toolchain
         run: swift --version
@@ -74,7 +74,7 @@ jobs:
           tar -xzf dist/linux/dmctl-*-linux-*.tar.gz -C /tmp
           /tmp/dmctl help | head -5
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: darkmatter-linux-cli
           path: dist/linux/*.tar.gz
@@ -87,7 +87,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Swift toolchain (WinGet)
         shell: pwsh
@@ -121,7 +121,7 @@ jobs:
       - name: Package dmctl
         run: scripts/package-cli.sh windows "$(swift build -c release --show-bin-path)/dmctl.exe"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: darkmatter-windows-cli
           path: dist/windows/*.zip
@@ -138,7 +138,7 @@ jobs:
           MM_TEAMSETTINGS_ENABLEOPENSERVER: "true"
           MM_SERVICESETTINGS_SITEURL: http://localhost:8065
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install bootstrap tools
         run: |
