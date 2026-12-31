@@ -92,6 +92,31 @@ struct MessageRow: View {
                     messageContent
                 }
 
+
+                if let priority = post.messagePriority, priority != .standard {
+
+                    HStack(spacing: 4) {
+
+                        Image(systemName: priority.symbolName)
+
+                            .dmFont(size: 9)
+
+                        Text("\(priority.title) priority")
+
+                            .dmFont(size: 9.5, weight: .semibold)
+
+                    }
+
+                    .foregroundStyle(palette.mention)
+
+                    .padding(.horizontal, 7)
+
+                    .padding(.vertical, 2)
+
+                    .background(Capsule().fill(palette.mention.opacity(0.12)))
+
+                }
+
                 if !post.files.isEmpty {
                     attachments
                 }
@@ -465,23 +490,17 @@ struct MarkdownMessageText: View {
 
     var body: some View {
         let expanded = expandEmoji ? EmojiCatalog.replacingShortcodes(in: text) : text
-        let attributed = renderMarkdown ? (try? AttributedString(
-            markdown: expanded,
-            options: AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        )) : nil
-        Group {
-            if let attributed {
-                Text(attributed)
-            } else {
-                Text(expanded)
-            }
+        if renderMarkdown {
+            RichMarkdownView(text: expanded, color: resolvedColor, fillWidth: fillWidth, expandShortcodes: false)
+        } else {
+            Text(expanded)
+                .dmFont(size: 14)
+                .foregroundStyle(resolvedColor)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .frame(maxWidth: fillWidth ? .infinity : nil, alignment: .leading)
         }
-        .dmFont(size: 14)
-        .foregroundStyle(resolvedColor)
-        .lineSpacing(3)
-        .fixedSize(horizontal: false, vertical: true)
-        .textSelection(.enabled)
-        .frame(maxWidth: fillWidth ? .infinity : nil, alignment: .leading)
     }
 }
 

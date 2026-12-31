@@ -6,6 +6,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case notifications
     case appearance
     case messaging
+    case ai
+    case integrations
     case sidebar
     case privacy
     case advanced
@@ -20,6 +22,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: return "Notifications"
         case .appearance: return "Appearance"
         case .messaging: return "Messaging"
+        case .ai: return "AI"
+        case .integrations: return "Integrations"
         case .sidebar: return "Sidebar & Navigation"
         case .privacy: return "Privacy & Security"
         case .advanced: return "Advanced"
@@ -34,6 +38,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: return "Desktop alerts, sounds, keywords, and notification behavior."
         case .appearance: return "Themes, appearance mode, accent color, and background animation."
         case .messaging: return "Sending, formatting, and how conversations are displayed."
+        case .ai: return "Connect AI assistants and compatible model providers securely."
+        case .integrations: return "Manage external services, connections, and permissions."
         case .sidebar: return "Choose what appears in the sidebar and how channels are ordered."
         case .privacy: return "Active sessions, local data, and privacy controls."
         case .advanced: return "Connection diagnostics, cache management, and support tools."
@@ -48,6 +54,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .notifications: return "bell.badge"
         case .appearance: return "paintpalette"
         case .messaging: return "bubble.left.and.text.bubble.right"
+        case .ai: return "sparkles"
+        case .integrations: return "puzzlepiece.extension"
         case .sidebar: return "sidebar.left"
         case .privacy: return "lock.shield"
         case .advanced: return "wrench.and.screwdriver"
@@ -168,6 +176,12 @@ struct SettingsView: View {
             AppearanceSettingsView()
         case .messaging:
             MessagingSettingsView()
+        case .ai:
+            AISettingsView()
+
+        case .integrations:
+            IntegrationsSettingsView()
+
         case .sidebar:
             SidebarSettingsView()
         case .privacy:

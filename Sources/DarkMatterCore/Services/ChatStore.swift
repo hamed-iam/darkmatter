@@ -748,8 +748,19 @@ public final class ChatStore {
     }
 
     /// Sends a message with an optimistic placeholder that is reconciled with the server response.
+    /// Uploads one attachment and returns its server-assigned file metadata.
+    public func uploadFile(channelId: String, fileName: String, mimeType: String, data: Data) async throws -> FileInfo {
+        guard let api else { throw MattermostError.notAuthenticated }
+        let response = try await api.uploadFiles(
+            channelId: channelId,
+            files: [(name: fileName, mimeType: mimeType, data: data)]
+        )
+        guard let file = response.fileInfos.first else { throw MattermostError.invalidResponse }
+        return file
+    }
+
     @discardableResult
-    public func sendMessage(channelId: String, message: String, rootId: String = "", fileIds: [String] = []) async -> Post? {
+    public func sendMessage(channelId: String, message: String, rootId: String = "", fileIds: [String] = [], priority: PostPriority? = nil) async -> Post? {
         let hasText = !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         guard hasText || !fileIds.isEmpty else { return nil }
         guard let api, let user = currentUser else { return nil }
@@ -766,7 +777,8 @@ public final class ChatStore {
             message: message,
             props: ["_dm_pending": .bool(true)],
             pendingPostId: pendingID,
-            fileIds: fileIds
+            fileIds: fileIds,
+            metadata: priority.map { PostMetadata(reactions: [], files: nil, priority: $0) }
         )
         pending.pendingPostId = pendingID
         insertPending(pending)
@@ -778,7 +790,8 @@ public final class ChatStore {
                 message: message,
                 rootId: rootId,
                 fileIds: fileIds,
-                pendingPostId: pendingID
+                pendingPostId: pendingID,
+                priority: priority
             )
             removePending(pendingID, channelId: channelId, rootId: rootId)
             upsertServerPost(post)
@@ -843,7 +856,13 @@ public final class ChatStore {
     public func retrySend(postId: String) async {
         guard let post = findPost(id: postId), post.isPending else { return }
         removePending(postId, channelId: post.channelId, rootId: post.rootId)
-        _ = await sendMessage(channelId: post.channelId, message: post.message, rootId: post.rootId, fileIds: post.fileIds)
+        _ = await sendMessage(
+            channelId: post.channelId,
+            message: post.message,
+            rootId: post.rootId,
+            fileIds: post.fileIds,
+            priority: post.metadata?.priority
+        )
     }
 
     public func discardPending(postId: String) {

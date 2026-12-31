@@ -119,7 +119,7 @@ redistributing copyrighted assets.
 
 ### Settings, in one place
 
-Open **Settings** with **⌘,** to configure Dark Matter. The window is organized into nine focused tabs, and every preference is applied immediately and remembered across launches.
+Open **Settings** with **⌘,** to configure Dark Matter. The window is organized into eleven focused tabs, and every preference is applied immediately and remembered across launches.
 
 | Tab | What you can do |
 | --- | --- |
@@ -127,6 +127,8 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 | **Notifications** | Choose what triggers desktop alerts, toggle sounds and message previews, manage keyword alerts, and check macOS notification permission. |
 | **Appearance** | Pick a theme and Light / Dark / System appearance, accent color, and background animation. |
 | **Messaging** | Control Enter-to-send, Markdown rendering, emoji shortcodes, message grouping, date separators, typing indicators, search previews, link previews, and 24-hour time. |
+| **AI** | Connect AI assistants and compatible providers — OpenCode, Claude, OpenAI / ChatGPT, Ollama, or a custom endpoint — with Keychain-stored credentials, default provider, context-sharing preference, and connection tests. |
+| **Integrations** | Connect GitHub, GitLab, Jira, or custom external services with Keychain-stored credentials, configurable base URLs and accounts, connection tests, and a clear separation from Mattermost server-managed plugins and apps. |
 | **Sidebar & Navigation** | Show or hide Favorites, Channels and Direct Messages; toggle channel icons and unread indicators; choose channel sort order. |
 | **Privacy & Security** | Manage typing indicators, review active Mattermost sessions and revoke them, and sign out of this device. |
 | **Advanced** | Inspect and clear the local cache, view connection diagnostics, and copy a diagnostic report. |
@@ -134,6 +136,8 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 | **About** | See app and server details, copy diagnostics, check for updates, install updates in-app, revisit the What’s New changelog, and read the license. |
 
 **Client-side vs. server-side:** Profile changes, presence, sessions and profile photos are sent to your Mattermost server and may be restricted by server policy or SSO. Appearance, accessibility, messaging, sidebar, notification delivery and cache preferences are stored locally on this Mac and do not change your server settings. Keyword matching and notification choices happen on this device, so they work even when a server doesn't offer custom keyword rules.
+
+**AI & integrations stay local:** AI provider settings and client integration connections are configured on this Mac. Credentials are stored in the macOS Keychain — never in plain text or app preferences — and are not synced to Mattermost. These client-side connections are separate from plugins and apps installed on your Mattermost server, which are shown separately in **Settings → Integrations**.
 
 <p align="center">
   <img src="docs/screenshots/settings-profile.png" width="46%" alt="Profile settings">
@@ -157,6 +161,17 @@ Open **Settings** with **⌘,** to configure Dark Matter. The window is organize
 - Server-side search that jumps straight to the channel or thread reply
 - Direct and group messages, favorites, mute, unread dots and mention badges
 - Presence (online / away / do not disturb / offline) with one-click status switching
+
+### Rich composer
+
+The message box is a compact Markdown editor with a formatting toolbar, syntax-highlighted code blocks, emoji picker, link previews, attachments, message priority, and live preview.
+
+- **Formatting toolbar:** Bold (`⌘B`), Italic (`⌘I`), Strikethrough (`⇧⌘X`), Heading (`⌥⌘1`), Quote, Inline code (`⌘E`), Code block (`⇧⌘E`), bulleted and numbered lists, and links (`⇧⌘K`).
+- **Markdown everything:** fenced code blocks render with lightweight syntax highlighting; inline Markdown, lists, quotes, and headings render in messages and the composer preview toggle.
+- **Emoji picker and link previews:** searchable emoji grid plus rich link preview cards for URLs in your draft.
+- **Attachments:** drag files onto the composer or use the paperclip. Previews show upload progress, errors, retry, and remove actions; posts support up to five attachments, matching Mattermost.
+- **Message priority:** choose Standard, Important, or Urgent; priority maps to Mattermost post metadata and survives retries.
+- **Send:** `⌘↩` sends from anywhere in the composer; Enter-to-send remains configurable in Messaging settings.
 
 ### Quick switcher
 
@@ -200,7 +215,7 @@ with a realistic workspace (several channels, DMs and threads).
 | macOS installer (DMG) | **2.8 MB** | ZIP is 2.4 MB |
 | Launch to window onscreen | **~0.3 s** | Median of 3 runs: 309 / 330 / 291 ms |
 | Memory (RSS), workspace open | **~90–115 MB** | After initial load; 0% CPU at idle |
-| Unit tests | **48 passing** | No network required |
+| Unit tests | **58 passing** | No network required |
 | Live end-to-end checks | **27 passing** | Real Mattermost 11 server, real REST + WebSocket |
 
 For context: Electron-based desktop clients ship a full Chromium runtime, so their installers are
@@ -282,7 +297,7 @@ CLI already work. Native Windows and Linux GUIs will sit on top of the same engi
 
 ```bash
 swift build                     # core, dmctl and (on macOS) the app
-swift test                      # 53 unit tests, no network needed
+swift test                      # 58 unit tests, no network needed
 scripts/package-macos.sh        # build .app, .zip and .dmg into dist/macos
 scripts/package-cli.sh linux    # package dmctl for Linux
 ```
@@ -302,7 +317,7 @@ swift build --product dmctl
 
 Every push and pull request runs GitHub Actions:
 
-- **macOS** — build, 53 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
+- **macOS** — build, 58 unit tests, package `.app`/`.zip`/`.dmg`, verify signature and launch
 - **Linux** — unit tests, package and smoke-test `dmctl`
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
@@ -319,7 +334,7 @@ GitHub Releases. For signed and notarized macOS builds, add these repository sec
 Sources/DarkMatterCore/   Shared engine — REST client, WebSocket client, state store, cache, notification policy
 Sources/DarkMatterApp/    macOS SwiftUI app — views, themes, native notifications
 Sources/dmctl/            Headless CLI + live end-to-end test harness
-Tests/                    53 unit tests with an in-memory Mattermost server
+Tests/                    58 unit tests with an in-memory Mattermost server
 ```
 
 - **One engine, many UIs.** `ChatStore` is the single source of truth for the app and CLI. It

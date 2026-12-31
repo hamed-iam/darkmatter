@@ -131,7 +131,18 @@ public actor MattermostClient {
     }
 
     @discardableResult
-    public func createPost(channelId: String, message: String, rootId: String = "", fileIds: [String] = [], pendingPostId: String = "", props: [String: JSONValue]? = nil) async throws -> Post {
+    public func createPost(
+        channelId: String,
+        message: String,
+        rootId: String = "",
+        fileIds: [String] = [],
+        pendingPostId: String = "",
+        props: [String: JSONValue]? = nil,
+        priority: PostPriority? = nil
+    ) async throws -> Post {
+        struct Metadata: Encodable {
+            var priority: PostPriority?
+        }
         struct Body: Encodable {
             var channel_id: String
             var message: String
@@ -139,10 +150,17 @@ public actor MattermostClient {
             var file_ids: [String]?
             var pending_post_id: String?
             var props: [String: JSONValue]?
+            var metadata: Metadata?
         }
-        let body = Body(channel_id: channelId, message: message, root_id: rootId.isEmpty ? nil : rootId, file_ids: fileIds.isEmpty ? nil : fileIds, pending_post_id: pendingPostId.isEmpty ? nil : pendingPostId, props: props)
-        // Mattermost 11 routes post creation through POST /posts with channel_id in the body.
-        // Older servers also accept that route, so no legacy channel-scoped call is needed.
+        let body = Body(
+            channel_id: channelId,
+            message: message,
+            root_id: rootId.isEmpty ? nil : rootId,
+            file_ids: fileIds.isEmpty ? nil : fileIds,
+            pending_post_id: pendingPostId.isEmpty ? nil : pendingPostId,
+            props: props,
+            metadata: priority.map { Metadata(priority: $0) }
+        )
         return try await sendJSON(method: "POST", path: "posts", body: body)
     }
 

@@ -129,23 +129,84 @@ public struct FileInfo: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-public struct PostMetadata: Codable, Hashable, Sendable {
-    public var reactions: [Reaction]
-    public var files: [FileInfo]?
+public struct PostPriority: Codable, Hashable, Sendable {
+    public var priority: String
+    public var requestedAck: Bool?
+    public var persistentNotifications: Bool?
 
-    public init(reactions: [Reaction] = [], files: [FileInfo]? = nil) {
-        self.reactions = reactions
-        self.files = files
+    public init(priority: String, requestedAck: Bool? = nil, persistentNotifications: Bool? = nil) {
+        self.priority = priority
+        self.requestedAck = requestedAck
+        self.persistentNotifications = persistentNotifications
     }
 
     enum CodingKeys: String, CodingKey {
-        case reactions, files
+        case priority
+        case requestedAck = "requested_ack"
+        case persistentNotifications = "persistent_notifications"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        priority = c.decodeLenient(String.self, forKey: .priority) ?? ""
+        requestedAck = c.decodeLenient(Bool.self, forKey: .requestedAck)
+        persistentNotifications = c.decodeLenient(Bool.self, forKey: .persistentNotifications)
+    }
+}
+
+public enum MessagePriority: String, CaseIterable, Identifiable, Sendable {
+    case standard
+    case important
+    case urgent
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .standard: return "Standard"
+        case .important: return "Important"
+        case .urgent: return "Urgent"
+        }
+    }
+
+    public var symbolName: String {
+        switch self {
+        case .standard: return "minus.circle"
+        case .important: return "flag.fill"
+        case .urgent: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    public var postPriority: PostPriority? {
+        self == .standard ? nil : PostPriority(priority: rawValue)
+    }
+
+    public init?(postPriority: PostPriority) {
+        guard let value = MessagePriority(rawValue: postPriority.priority) else { return nil }
+        self = value
+    }
+}
+
+public struct PostMetadata: Codable, Hashable, Sendable {
+    public var reactions: [Reaction]
+    public var files: [FileInfo]?
+    public var priority: PostPriority?
+
+    public init(reactions: [Reaction] = [], files: [FileInfo]? = nil, priority: PostPriority? = nil) {
+        self.reactions = reactions
+        self.files = files
+        self.priority = priority
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case reactions, files, priority
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         reactions = c.decodeLenient([Reaction].self, forKey: .reactions) ?? []
         files = c.decodeLenient([FileInfo].self, forKey: .files)
+        priority = c.decodeLenient(PostPriority.self, forKey: .priority)
     }
 }
 
@@ -263,6 +324,7 @@ public struct Post: Codable, Identifiable, Hashable, Sendable {
     public var wasEdited: Bool { editAt > 0 || updateAt > createAt + 1000 }
     public var reactions: [Reaction] { metadata?.reactions ?? [] }
     public var files: [FileInfo] { metadata?.files ?? [] }
+    public var messagePriority: MessagePriority? { metadata?.priority.flatMap { MessagePriority(postPriority: $0) } }
     public var isPending: Bool { id.hasPrefix("pending-") || (props["_dm_pending"]?.boolValue ?? false) }
     public var didFailToSend: Bool { props["_dm_failed"]?.boolValue ?? false }
 
