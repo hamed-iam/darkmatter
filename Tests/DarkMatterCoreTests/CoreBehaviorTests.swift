@@ -295,6 +295,14 @@ final class MessageTextTests: XCTestCase {
         XCTAssertEqual(EmojiCatalog.replacingShortcodes(in: "ship it :tada: :rocket:"), "ship it 🎉 🚀")
         XCTAssertEqual(EmojiCatalog.quickReactions.first, "+1")
         XCTAssertFalse(EmojiCatalog.quickReactions.isEmpty)
+        XCTAssertGreaterThan(EmojiCatalog.reactionChoices.count, EmojiCatalog.quickReactions.count)
+        XCTAssertTrue(EmojiCatalog.quickReactions.allSatisfy { EmojiCatalog.reactionChoices.contains($0) })
+        XCTAssertEqual(Set(EmojiCatalog.reactionChoices).count, EmojiCatalog.reactionChoices.count)
+        XCTAssertTrue(EmojiCatalog.reactionChoices.allSatisfy { EmojiCatalog.emoji(for: $0) != nil })
+        XCTAssertEqual(
+            Set(EmojiCatalog.reactionChoices.compactMap { EmojiCatalog.emoji(for: $0) }).count,
+            EmojiCatalog.reactionChoices.count
+        )
     }
 }
 

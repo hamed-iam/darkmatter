@@ -16,6 +16,7 @@ struct MessageRow: View {
     let onDelete: () -> Void
 
     @State private var hovering = false
+    @State private var showReactionPicker = false
     @State private var isEditing = false
     @State private var editText = ""
     @State private var aiRequest: AIMessageRequest?
@@ -159,7 +160,7 @@ struct MessageRow: View {
                 .fill(hovering ? palette.hoverFill : Color.clear)
         )
         .overlay(alignment: .topTrailing) {
-            if hovering && !post.isPending {
+            if (hovering || showReactionPicker) && !post.isPending {
                 hoverActions
                     .padding(.trailing, 8)
                     .offset(y: -10)
@@ -330,22 +331,23 @@ struct MessageRow: View {
                 .accessibilityLabel("AI actions")
             }
 
-            Menu {
-                ForEach(EmojiCatalog.quickReactions, id: \.self) { emoji in
-                    Button {
-                        Task { await store.toggleReaction(postId: post.id, emojiName: emoji) }
-                    } label: {
-                        Text(EmojiCatalog.emoji(for: emoji) ?? ":\(emoji):")
-                    }
-                }
+            Button {
+                showReactionPicker.toggle()
             } label: {
                 Image(systemName: "face.smiling")
                     .dmFont(size: 13)
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
+            .buttonStyle(.borderless)
             .fixedSize()
             .help("React")
+            .accessibilityLabel("Add reaction")
+            .popover(isPresented: $showReactionPicker, arrowEdge: .top) {
+                ReactionPickerView { emoji in
+                    showReactionPicker = false
+                    Task { await store.toggleReaction(postId: post.id, emojiName: emoji) }
+                }
+                .environment(\.palette, palette)
+            }
 
             if !post.isReply {
                 actionButton("bubble.left", help: "Reply in thread", action: onReply)
@@ -405,9 +407,11 @@ struct MessageRow: View {
             if !post.isReply {
                 Button("Reply in Thread", action: onReply)
             }
-            ForEach(EmojiCatalog.quickReactions, id: \.self) { emoji in
-                Button("React \(EmojiCatalog.emoji(for: emoji) ?? emoji)") {
-                    Task { await store.toggleReaction(postId: post.id, emojiName: emoji) }
+            Menu("React with Emoji") {
+                ForEach(EmojiCatalog.reactionChoices, id: \.self) { emoji in
+                    Button(EmojiCatalog.emoji(for: emoji) ?? ":\(emoji):") {
+                        Task { await store.toggleReaction(postId: post.id, emojiName: emoji) }
+                    }
                 }
             }
             Divider()

@@ -4,6 +4,16 @@ import Foundation
 public enum EmojiCatalog {
     public static let quickReactions: [String] = ["+1", "joy", "tada", "heart", "eyes", "rocket"]
 
+    /// Broader reaction palette used by the message reaction picker, ordered most-used first.
+    public static let reactionChoices: [String] = [
+        "+1", "-1", "joy", "rofl", "smile", "smiley", "grinning", "wink", "blush", "heart_eyes",
+        "thinking", "sunglasses", "partying_face", "exploding_head", "cry", "sob", "rage", "scream",
+        "heart", "broken_heart", "two_hearts", "tada", "confetti_ball", "rocket", "fire", "sparkles",
+        "star", "zap", "hundred", "eyes", "clap", "raised_hands", "pray", "muscle", "ok_hand", "wave",
+        "handshake", "salute", "white_check_mark", "x", "warning", "bulb", "coffee", "pizza", "cake",
+        "beer", "skull", "robot", "trophy", "checkered_flag", "memo", "link", "speech_balloon", "sunny"
+    ]
+
     public static let names: [String: String] = [
         "+1": "👍", "thumbsup": "👍", "-1": "👎", "thumbsdown": "👎",
         "smile": "🙂", "smiley": "😃", "grinning": "😁", "grin": "😁", "joy": "😂", "rofl": "🤣",
