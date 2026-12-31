@@ -2574,10 +2574,9 @@ html.js .reveal.is-visible {
 }
 
 .ai-shot img {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top left;
+  height: auto;
   transition: transform 0.45s ease;
 }
 
