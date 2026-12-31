@@ -52,6 +52,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case soloLeveling
     case sakura
     case gotham
+    case matrix
     // Classic themes
     case midnight
     case graphite
@@ -62,7 +63,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var isSignature: Bool {
         switch self {
-        case .imessage, .onePiece, .demonSlayer, .soloLeveling, .sakura, .gotham: return true
+        case .imessage, .onePiece, .demonSlayer, .soloLeveling, .sakura, .gotham, .matrix: return true
         default: return false
         }
     }
@@ -75,6 +76,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .soloLeveling: return "Solo Leveling"
         case .sakura: return "Sakura"
         case .gotham: return "Gotham"
+        case .matrix: return "Matrix"
         case .midnight: return "Midnight"
         case .graphite: return "Graphite"
         case .amoled: return "AMOLED"
@@ -90,6 +92,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .soloLeveling: return "Abyss blue & monarch glow"
         case .sakura: return "Soft pink & drifting petals"
         case .gotham: return "Bat-signal noir"
+        case .matrix: return "Phosphor green & digital rain"
         case .midnight: return "Deep indigo calm"
         case .graphite: return "Neutral charcoal"
         case .amoled: return "True black OLED"
@@ -105,6 +108,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .soloLeveling: return "sparkles"
         case .sakura: return "camera.macro"
         case .gotham: return "moon.stars.fill"
+        case .matrix: return "terminal.fill"
         case .midnight: return "moon.fill"
         case .graphite: return "circle.lefthalf.filled"
         case .amoled: return "sun.max.fill"
@@ -176,12 +180,14 @@ enum MessageStyle {
 
 enum ThemeBackdrop: String {
     case none
+    case aurora
     case stars
     case waves
     case flames
     case portal
     case sakura
     case gotham
+    case matrix
 }
 
 enum SidebarSelectionStyle {
@@ -410,7 +416,7 @@ private struct ThemeSpec {
                 loginBase: dmHex(0xEEF4FF), loginMid: dmHex(0xFFFFFF), loginTitle: dmHex(0x111114),
                 loginSubtitle: dmHex(0x5E5E66), loginLabel: dmHex(0x4A4A52), loginCard: white.opacity(0.86),
                 loginCardBorder: Color.black.opacity(0.08), loginError: dmHex(0xC22B3C), loginFooter: dmHex(0x606773), loginGlow: 0.16,
-                style: .bubbles, backdrop: .none, backdropTint: dmHex(0x007AFF), backdropOpacity: 0,
+                style: .bubbles, backdrop: .aurora, backdropTint: dmHex(0x4C8DFF), backdropOpacity: 0.10,
                 font: .default, displayFont: .default, sidebarSelection: .tinted, corner: 16, inputCorner: 20, bubbleCorner: 19
             )
         case (.imessage, true):
@@ -426,7 +432,7 @@ private struct ThemeSpec {
                 loginBase: dmHex(0x000000), loginMid: dmHex(0x0B1220), loginTitle: white,
                 loginSubtitle: white.opacity(0.62), loginLabel: white.opacity(0.74), loginCard: white.opacity(0.065),
                 loginCardBorder: white.opacity(0.12), loginError: dmHex(0xFF8F8F), loginFooter: white.opacity(0.42), loginGlow: 0.22,
-                style: .bubbles, backdrop: .none, backdropTint: dmHex(0x0A84FF), backdropOpacity: 0,
+                style: .bubbles, backdrop: .aurora, backdropTint: dmHex(0x5AA7FF), backdropOpacity: 0.14,
                 font: .default, displayFont: .default, sidebarSelection: .tinted, corner: 16, inputCorner: 20, bubbleCorner: 19
             )
 
@@ -600,6 +606,40 @@ private struct ThemeSpec {
                 font: .default, displayFont: .serif, sidebarSelection: .filled, corner: 5, inputCorner: 6, bubbleCorner: 8
             )
 
+        // MARK: Matrix
+        case (.matrix, false):
+            return ThemeSpec(
+                window: dmHex(0xF1F7F3), chat: dmHex(0xF8FCF9), sidebar: dmHex(0xE8F1EB), header: dmHex(0xF3F9F5),
+                thread: dmHex(0xF2F8F4), surface: dmHex(0xFFFFFF), panel: dmHex(0xFFFFFF),
+                hover: dmHex(0x0B5A2A, 0.06), border: dmHex(0x0B3D1E, 0.15), separator: dmHex(0x0B3D1E, 0.11),
+                textPrimary: dmHex(0x06170D), textSecondary: dmHex(0x315A43), textTertiary: dmHex(0x486A56),
+                accent: dmHex(0x0B7A36), accentText: dmHex(0x08652C), onAccent: white, mention: dmHex(0xC7243A), mentionText: white,
+                reactionBackground: dmHex(0x0B5A2A, 0.065),
+                incomingBubble: dmHex(0xE3EFE7), incomingBubbleText: dmHex(0x06170D),
+                outgoingBubble: dmHex(0x0B7A36), outgoingBubbleText: white,
+                loginBase: dmHex(0xE0F0E5), loginMid: dmHex(0xF9FCF9), loginTitle: dmHex(0x06170D),
+                loginSubtitle: dmHex(0x315A43), loginLabel: dmHex(0x274A36), loginCard: white.opacity(0.86),
+                loginCardBorder: dmHex(0x0B3D1E, 0.16), loginError: dmHex(0xB22032), loginFooter: dmHex(0x4A6654), loginGlow: 0.16,
+                style: .standard, backdrop: .matrix, backdropTint: dmHex(0x0B8A3D), backdropOpacity: 0.13,
+                font: .monospaced, displayFont: .monospaced, sidebarSelection: .filled, corner: 4, inputCorner: 5, bubbleCorner: 8
+            )
+        case (.matrix, true):
+            return ThemeSpec(
+                window: dmHex(0x000000), chat: dmHex(0x000000), sidebar: dmHex(0x020403), header: dmHex(0x040806),
+                thread: dmHex(0x000000), surface: dmHex(0x0A120D), panel: dmHex(0x070D09),
+                hover: dmHex(0x00FF41, 0.08), border: dmHex(0x00FF41, 0.20), separator: dmHex(0x00FF41, 0.13),
+                textPrimary: dmHex(0xB9FFCB), textSecondary: dmHex(0x8CE0A2), textTertiary: dmHex(0x6DBB83),
+                accent: dmHex(0x00E63C), accentText: dmHex(0x42FF71), onAccent: dmHex(0x001A08), mention: dmHex(0xFF4D67), mentionText: dmHex(0x26060A),
+                reactionBackground: dmHex(0x00FF41, 0.075),
+                incomingBubble: dmHex(0x07140B), incomingBubbleText: dmHex(0xB9FFCB),
+                outgoingBubble: dmHex(0x00E63C), outgoingBubbleText: dmHex(0x001A08),
+                loginBase: dmHex(0x000000), loginMid: dmHex(0x031008), loginTitle: dmHex(0xC8FFDA),
+                loginSubtitle: dmHex(0x8CE0A2), loginLabel: dmHex(0xB4F5C3), loginCard: white.opacity(0.05),
+                loginCardBorder: dmHex(0x00FF41, 0.20), loginError: dmHex(0xFF8F9F), loginFooter: dmHex(0x6DBB83), loginGlow: 0.28,
+                style: .standard, backdrop: .matrix, backdropTint: dmHex(0x00FF41), backdropOpacity: 0.20,
+                font: .monospaced, displayFont: .monospaced, sidebarSelection: .filled, corner: 4, inputCorner: 5, bubbleCorner: 8
+            )
+
         // MARK: Midnight
         case (.midnight, false):
             return ThemeSpec(
@@ -648,7 +688,7 @@ private struct ThemeSpec {
                 loginBase: dmHex(0xE6E8ED), loginMid: dmHex(0xFFFFFF), loginTitle: dmHex(0x17181C),
                 loginSubtitle: dmHex(0x52555E), loginLabel: dmHex(0x41444C), loginCard: white.opacity(0.86),
                 loginCardBorder: Color.black.opacity(0.10), loginError: dmHex(0xB32731), loginFooter: dmHex(0x60646E), loginGlow: 0.12,
-                style: .standard, backdrop: .none, backdropTint: dmHex(0x2F6FDE), backdropOpacity: 0,
+                style: .standard, backdrop: .aurora, backdropTint: dmHex(0x64748B), backdropOpacity: 0.06,
                 font: .default, displayFont: .default, sidebarSelection: .filled, corner: 10, inputCorner: 10, bubbleCorner: 14
             )
         case (.graphite, true):
@@ -664,7 +704,7 @@ private struct ThemeSpec {
                 loginBase: dmHex(0x0C0C0F), loginMid: dmHex(0x26262E), loginTitle: white,
                 loginSubtitle: white.opacity(0.64), loginLabel: white.opacity(0.76), loginCard: white.opacity(0.06),
                 loginCardBorder: white.opacity(0.11), loginError: dmHex(0xFF8F8F), loginFooter: white.opacity(0.44), loginGlow: 0.22,
-                style: .standard, backdrop: .none, backdropTint: dmHex(0x5B93FF), backdropOpacity: 0,
+                style: .standard, backdrop: .aurora, backdropTint: dmHex(0x9AA4B8), backdropOpacity: 0.08,
                 font: .default, displayFont: .default, sidebarSelection: .filled, corner: 10, inputCorner: 10, bubbleCorner: 14
             )
 
@@ -787,6 +827,7 @@ enum AppearanceStorage {
     static let themeKey = "dm.theme"
     static let appearanceKey = "dm.appearance"
     static let accentKey = "dm.accent"
+    static let animateKey = "dm.animateBackgrounds"
     private static let migrationKey = "dm.appearance.migrated"
 
     /// One-time migration from the pre-appearance-mode build where themes 2–4 were fixed to a

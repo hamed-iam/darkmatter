@@ -41,7 +41,13 @@ struct RootView: View {
         .background {
             ZStack {
                 palette.chatBackground
-                ThemeBackdropView(kind: palette.backdropKind, tint: palette.backdropTint, opacity: palette.backdropOpacity)
+                ThemeBackdropView(
+                    kind: palette.backdropKind,
+                    tint: palette.backdropTint,
+                    opacity: palette.backdropOpacity,
+                    isDark: palette.isDark,
+                    allowsAnimation: true
+                )
             }
         }
     }
@@ -75,7 +81,13 @@ struct RootView: View {
         .background {
             ZStack {
                 palette.chatBackground
-                ThemeBackdropView(kind: palette.backdropKind, tint: palette.backdropTint, opacity: palette.backdropOpacity)
+                ThemeBackdropView(
+                    kind: palette.backdropKind,
+                    tint: palette.backdropTint,
+                    opacity: palette.backdropOpacity,
+                    isDark: palette.isDark,
+                    allowsAnimation: true
+                )
             }
         }
     }

@@ -31,7 +31,9 @@ struct LoginView: View {
             ThemeBackdropView(
                 kind: palette.backdropKind,
                 tint: palette.backdropTint,
-                opacity: palette.backdropOpacity * 0.85
+                opacity: palette.backdropOpacity * 0.85,
+                isDark: palette.isDark,
+                allowsAnimation: true
             )
             .ignoresSafeArea()
 

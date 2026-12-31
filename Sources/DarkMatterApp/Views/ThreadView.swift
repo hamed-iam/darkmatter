@@ -31,7 +31,9 @@ struct ThreadView: View {
                 ThemeBackdropView(
                     kind: palette.backdropKind,
                     tint: palette.backdropTint,
-                    opacity: palette.backdropOpacity * 0.8
+                    opacity: palette.backdropOpacity * 0.8,
+                    isDark: palette.isDark,
+                    allowsAnimation: true
                 )
             }
         }

@@ -1,13 +1,13 @@
 # Dark Matter
 
 **A fast, beautiful, native Mattermost desktop client.**<br>
-Tiny footprint. Instant launch. Ten themes. No Electron.
+Tiny footprint. Instant launch. Eleven themes. No Electron.
 
 [![CI](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml/badge.svg)](https://github.com/hamed-iam/darkmatter/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/hamed-iam/darkmatter)](https://github.com/hamed-iam/darkmatter/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Dark Matter — Midnight theme](docs/screenshots/main-midnight.png)
+![Dark Matter — Matrix theme](docs/screenshots/main-matrix.png)
 
 Dark Matter connects straight to your existing Mattermost server — no plugins, no proxy, no forked
 backend. Sign in with your server URL and start chatting.
@@ -19,10 +19,11 @@ backend. Sign in with your server URL and start chatting.
 - **Truly native on macOS** — built with SwiftUI and AppKit, not a web page in a browser shell.
   It launches in about **0.3 seconds** and sits around **~90–115 MB** of memory with a busy
   workspace open.
-- **Feels like your app** — ten handcrafted themes, each with Light and Dark variants, a global
-  Light / Dark / System appearance selector, the theme's accent or six accent colors, native
-  notifications, native menus, keyboard shortcuts, and real message bubbles where they fit.
-- **Small download** — the macOS app is **~6.1 MB** and the installer is **~2.8 MB**. No bundled
+- **Feels like your app** — eleven handcrafted themes, each with Light and Dark variants, a global
+  Light / Dark / System appearance selector, optional animated backdrops, the theme's accent or six
+  accent colors, native notifications, native menus, keyboard shortcuts, and real message bubbles
+  where they fit.
+- **Small download** — the macOS app is **~6.3 MB** and the installer is **~2.9 MB**. No bundled
   browser runtime.
 - **Real-time everything** — new messages, edits, reactions, threads, typing indicators and
   presence update live over the Mattermost WebSocket.
@@ -55,11 +56,11 @@ Grab the latest release from the **[Releases page](https://github.com/hamed-iam/
 
 ## Themes
 
-Make it yours: open **Settings → Appearance** (or press **⌘,**). Pick one of ten themes, then choose
-**Light**, **Dark**, or **System** appearance. System follows your macOS appearance automatically and
-updates live when macOS switches. Switching appearance never changes your selected theme, and your
-theme, appearance, and accent are remembered across launches. Every light/dark pairing is tuned for
-readable contrast and comfortable typography.
+Make it yours: open **Settings → Appearance** (or press **⌘,**). Pick one of eleven themes, then
+choose **Light**, **Dark**, or **System** appearance. System follows your macOS appearance
+automatically and updates live when macOS switches. Switching appearance never changes your
+selected theme, and your theme, appearance, accent, and animation preference are remembered across
+launches. Every light/dark pairing is tuned for readable contrast and comfortable typography.
 
 ### Signature themes
 
@@ -71,6 +72,7 @@ readable contrast and comfortable typography.
 | **Solo Leveling** · Abyss blue & monarch glow | <img src="docs/screenshots/themes/solo-leveling-light.jpg" width="360" alt="Solo Leveling theme, light appearance"> | <img src="docs/screenshots/themes/solo-leveling-dark.jpg" width="360" alt="Solo Leveling theme, dark appearance"> |
 | **Sakura** · Soft pink & drifting petals | <img src="docs/screenshots/themes/sakura-light.jpg" width="360" alt="Sakura theme, light appearance"> | <img src="docs/screenshots/themes/sakura-dark.jpg" width="360" alt="Sakura theme, dark appearance"> |
 | **Gotham** · Bat-signal noir | <img src="docs/screenshots/themes/gotham-light.jpg" width="360" alt="Gotham theme, light appearance"> | <img src="docs/screenshots/themes/gotham-dark.jpg" width="360" alt="Gotham theme, dark appearance"> |
+| **Matrix** · Phosphor green & digital rain | <img src="docs/screenshots/themes/matrix-light.jpg" width="360" alt="Matrix theme, light appearance"> | <img src="docs/screenshots/themes/matrix-dark.jpg" width="360" alt="Matrix theme, dark appearance"> |
 
 ### Classic themes
 
@@ -83,7 +85,22 @@ readable contrast and comfortable typography.
 
 - **Global appearance** — Light, Dark, or System, independent of the selected theme.
 - **Accents** — use the theme's own accent, or override it with Indigo, Violet, Blue, Teal, Pink, or Amber.
-- **Distinctive details** — message bubbles for iMessage and Sakura, and subtle canvas backdrops for One Piece (open seas), Demon Slayer (flames), Solo Leveling (portal rings), Sakura (drifting petals), and Gotham (bat-signal skyline).
+- **Animate backgrounds** — turn on subtle, theme-matched motion in **Settings → Appearance**: Matrix
+  digital rain, One Piece swells, Demon Slayer embers and flame glow, Solo Leveling rune gates,
+  Sakura petals and sparkles, Gotham rain and fog, plus gentle gradients and starfields for the
+  classic themes. Animation is off automatically when macOS **Reduce Motion** is enabled and pauses
+  when Dark Matter is inactive. Motion is composited with Core Animation on the GPU, so it stays
+  nearly invisible in CPU usage; turn the toggle off for a completely still backdrop.
+- **Distinctive details** — message bubbles for iMessage and Sakura and custom vector backdrops:
+  iMessage/Graphite aurora gradients, One Piece sailing ship, compass and layered seas, Demon Slayer
+  checkered motif, flames and embers, Solo Leveling portal rings, Sakura blossoms and drifting
+  petals, Gotham bat-signal and skyline, and Matrix katakana-style digital rain over a perspective
+  grid.
+
+All theme artwork is original, resolution-independent vector work drawn in code. Official
+franchise logos and character artwork remain the property of their respective rights holders, so
+none are bundled; the themes evoke each world through colour, type, motifs and motion without
+redistributing copyrighted assets.
 
 <p align="center">
   <img src="docs/screenshots/settings-appearance.png" width="46%" alt="Appearance settings — dark">
@@ -259,7 +276,7 @@ Every push and pull request runs GitHub Actions:
 - **Windows** — unit tests, build and package `dmctl.exe`
 - **Live integration** — real Mattermost 11 server, bootstrap demo workspace, run `dmctl e2e`
 
-Pushing a tag like `v0.3.0` runs the release workflow, which builds and publishes all artifacts to
+Pushing a tag like `v0.4.0` runs the release workflow, which builds and publishes all artifacts to
 GitHub Releases. For signed and notarized macOS builds, add these repository secrets:
 `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`,
 `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.

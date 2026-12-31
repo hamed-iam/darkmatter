@@ -6,9 +6,11 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var palette
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AppearanceStorage.themeKey) private var themeRaw = AppTheme.midnight.rawValue
     @AppStorage(AppearanceStorage.appearanceKey) private var appearanceRaw = AppearanceMode.system.rawValue
     @AppStorage(AppearanceStorage.accentKey) private var accentRaw = AccentChoice.theme.rawValue
+    @AppStorage(AppearanceStorage.animateKey) private var animateBackgrounds = true
 
     private var theme: AppTheme { AppTheme(rawValue: themeRaw) ?? .midnight }
     private var appearance: AppearanceMode { AppearanceMode(rawValue: appearanceRaw) ?? .system }
@@ -22,6 +24,23 @@ struct SettingsView: View {
             Section {
                 AppearanceSelector(selection: $appearanceRaw)
                     .padding(.vertical, 2)
+
+                Toggle(isOn: $animateBackgrounds) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Animate backgrounds")
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(palette.textPrimary)
+                        Text(reduceMotion
+                             ? "Paused because Reduce Motion is enabled in macOS."
+                             : "Subtle theme-matched motion behind chat. Pauses when Dark Matter is inactive.")
+                            .font(.caption)
+                            .foregroundStyle(palette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch)
+                .tint(palette.accent)
+                .padding(.vertical, 2)
 
                 themeGroupTitle("Signature themes")
                 LazyVGrid(columns: columns, spacing: 10) {
@@ -77,10 +96,11 @@ struct SettingsView: View {
                     }
                 }
                 .padding(.vertical, 2)
+
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("Pick a theme, then choose Light, Dark, or System appearance. System follows your macOS light or dark setting automatically and reacts when it changes.")
+                Text("Pick a theme, then choose Light, Dark, or System appearance. System follows your macOS light or dark setting automatically and reacts when it changes. Animations are off automatically when Reduce Motion is enabled.")
                     .font(.caption)
                     .foregroundStyle(palette.textSecondary)
             }
@@ -274,7 +294,12 @@ private struct ThemePreviewCard: View {
     private func miniature(_ preview: ThemePalette) -> some View {
         ZStack(alignment: .topLeading) {
             preview.chatBackground
-            ThemePreviewBackdrop(kind: preview.backdropKind, tint: preview.backdropTint, opacity: preview.backdropOpacity)
+            ThemePreviewBackdrop(
+                kind: preview.backdropKind,
+                tint: preview.backdropTint,
+                opacity: preview.backdropOpacity,
+                isDark: preview.isDark
+            )
 
             HStack(spacing: 0) {
                 Rectangle()

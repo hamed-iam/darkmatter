@@ -191,7 +191,9 @@ struct ChatView: View {
                     ThemeBackdropView(
                         kind: palette.backdropKind,
                         tint: palette.backdropTint,
-                        opacity: palette.backdropOpacity
+                        opacity: palette.backdropOpacity,
+                        isDark: palette.isDark,
+                        allowsAnimation: true
                     )
                 }
             }
