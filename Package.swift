@@ -39,6 +39,7 @@ targets.append(
         name: "DarkMatterApp",
         dependencies: ["DarkMatterCore"],
         path: "Sources/DarkMatterApp",
+        resources: [.copy("Resources/logo.png")],
         swiftSettings: [.swiftLanguageMode(.v5)]
     )
 )

@@ -151,8 +151,7 @@ struct SettingsView: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 7) {
-                Image(systemName: "circle.hexagongrid.fill")
-                    .foregroundStyle(palette.accent)
+                BrandLogo(size: 15)
                 Text("Dark Matter \(AppInfo.version)")
                     .foregroundStyle(palette.textTertiary)
                 Spacer(minLength: 0)

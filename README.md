@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" width="96" height="96" alt="Dark Matter logo">
+</p>
+
 # Dark Matter
 
 **A fast, beautiful, native Mattermost desktop client.**<br>

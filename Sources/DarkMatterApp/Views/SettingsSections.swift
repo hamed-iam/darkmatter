@@ -1232,11 +1232,7 @@ struct AboutSettingsView: View {
                 subtitle: "A fast, beautiful, native Mattermost desktop client for macOS."
             ) {
                 HStack(spacing: 14) {
-                    Image(systemName: "circle.hexagongrid.fill")
-                        .dmFont(size: 34, weight: .medium)
-                        .foregroundStyle(palette.accent)
-                        .frame(width: 64, height: 64)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.accentSoft))
+                    BrandLogo(size: 64)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Dark Matter")
                             .dmFont(size: 20, weight: .bold, design: palette.displayFontDesign)

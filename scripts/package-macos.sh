@@ -48,6 +48,10 @@ if [[ ! -f "$ICON" || "$ROOT/scripts/make-icon.swift" -nt "$ICON" ]]; then
 fi
 cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
 
+RESOURCE_BUNDLE="$BIN_DIR/DarkMatter_DarkMatterApp.bundle"
+[[ -d "$RESOURCE_BUNDLE" ]] || { echo "error: resource bundle not found at $RESOURCE_BUNDLE" >&2; exit 1; }
+cp -R "$RESOURCE_BUNDLE" "$APP/Contents/Resources/"
+
 sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/g" \
     -e "s/__MARKETING_VERSION__/$VERSION/g" \
     -e "s/__BUILD_VERSION__/$BUILD_NUMBER/g" \

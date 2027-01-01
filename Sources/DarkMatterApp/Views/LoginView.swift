@@ -47,18 +47,7 @@ struct LoginView: View {
 
             VStack(spacing: 24) {
                 VStack(spacing: 10) {
-                    Image(systemName: "circle.hexagongrid.fill")
-                        .dmFont(size: 48, weight: .medium)
-                        .foregroundStyle(palette.accent)
-                        .frame(width: 80, height: 80)
-                        .background(
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .fill(palette.loginCard)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .stroke(palette.loginCardBorder, lineWidth: 1)
-                        )
+                    BrandLogo(size: 88)
                         .shadow(color: palette.shadow, radius: 16, y: 8)
                     Text("Dark Matter")
                         .dmFont(size: 32, weight: .bold, design: palette.displayFontDesign)
