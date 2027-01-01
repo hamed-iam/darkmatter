@@ -82,7 +82,9 @@ public enum MattermostError: Error, LocalizedError, Sendable, Equatable {
         case .network(let message):
             return "Can't reach the server. \(message)"
         case .http(let status, let message, _):
-            if status == 401 { return "Your session has expired. Please sign in again." }
+            if status == 401 {
+                return message.isEmpty ? "Your session has expired. Please sign in again." : message
+            }
             if status == 403 { return message.isEmpty ? "You don't have permission to do that." : message }
             if status == 429 { return "The server is rate limiting requests. Try again in a moment." }
             return message.isEmpty ? "The server returned an error (\(status))." : message

@@ -110,6 +110,22 @@ final class ChatStoreTests: XCTestCase {
         XCTAssertNotNil(store.authError)
     }
 
+    func testSignInShowsServerMessageForInvalidCredentials() async {
+        let server = FakeServer(users: makeUsers(), teams: [], channels: [])
+        await server.failNext(
+            method: "POST",
+            pathContains: "users/login",
+            status: 401,
+            body: #"{"id":"api.user.login.invalid_credentials_email_username","message":"Enter a valid email or username and/or password.","status_code":401}"#
+        )
+        let store = makeStore(server: server)
+        let ok = await store.signIn(serverURL: "https://chat.example.test", loginId: "alice", password: "wrong")
+        XCTAssertFalse(ok)
+        XCTAssertEqual(store.authError, "Enter a valid email or username and/or password.")
+        XCTAssertEqual(store.phase, .idle)
+        XCTAssertNil(store.currentUser)
+    }
+
     func testIncomingMessageUpdatesUnreadAndNotifies() async throws {
         let server = FakeServer(
             users: makeUsers(),
