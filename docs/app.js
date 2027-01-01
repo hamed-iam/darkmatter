@@ -11,17 +11,17 @@
   const FALLBACK_RELEASE = {
     tag_name: 'v0.6.2',
     name: 'Dark Matter v0.6.2',
-    published_at: '2026-12-31T14:15:21Z',
+    published_at: '2027-01-01T09:04:01Z',
     html_url: 'https://github.com/hamed-iam/darkmatter/releases/tag/v0.6.2',
     body: 'Shows the real sign-in error when credentials are rejected instead of reporting an expired session.\n\n**Full Changelog**: https://github.com/hamed-iam/darkmatter/compare/v0.6.1...v0.6.2',
     prerelease: false,
     draft: false,
     assets: [
-      { name: 'DarkMatter-0.6.2-macOS.dmg', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.2-macOS.dmg`, size: 4693362 },
-      { name: 'DarkMatter-0.6.2-macOS.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.2-macOS.zip`, size: 4052426 },
+      { name: 'DarkMatter-0.6.2-macOS.dmg', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.2-macOS.dmg`, size: 4693572 },
+      { name: 'DarkMatter-0.6.2-macOS.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.2-macOS.zip`, size: 4052420 },
       { name: 'DarkMatter-0.6.2-macOS.sha256', browser_download_url: `${FALLBACK_ASSET_BASE}/DarkMatter-0.6.2-macOS.sha256`, size: 186 },
-      { name: 'dmctl-0.6.2-linux-x86_64.tar.gz', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.2-linux-x86_64.tar.gz`, size: 1479539 },
-      { name: 'dmctl-0.6.2-windows-x86_64.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.2-windows-x86_64.zip`, size: 1331680 }
+      { name: 'dmctl-0.6.2-linux-x86_64.tar.gz', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.2-linux-x86_64.tar.gz`, size: 1479445 },
+      { name: 'dmctl-0.6.2-windows-x86_64.zip', browser_download_url: `${FALLBACK_ASSET_BASE}/dmctl-0.6.2-windows-x86_64.zip`, size: 1331716 }
     ]
   };
 
